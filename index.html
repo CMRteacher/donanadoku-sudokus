@@ -976,10 +976,20 @@
       <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <div id="classroom-stats" style="font-weight:700;"></div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-violet" onclick="toggleRosterPanel()">AÑADIR CLASE</button>
           <button class="btn btn-sm btn-primary" onclick="printClassroomLog()">IMPRIMIR / PDF</button>
           <button class="btn btn-sm btn-sky" onclick="sendClassroomLog()">ENVIAR</button>
           <button class="btn btn-sm" onclick="exportClassroomCSV()">CSV</button>
           <button class="btn btn-sm btn-coral" onclick="clearClassroomLog()">LIMPIAR</button>
+        </div>
+      </div>
+      <div id="roster-panel" style="display:none; background:#FFF; border:2.5px solid #D5C3A5; border-radius:14px; padding:12px; margin-bottom:12px;">
+        <div style="font-family:var(--font-game); font-size:0.76rem; margin-bottom:6px; color:var(--wood-dark);">AÑADIR ALUMNADO DE UNA CLASE COMPLETA</div>
+        <p style="font-size:0.8rem; color:var(--muted); margin:0 0 8px;">Pega los nombres de tu clase (uno por línea o separados por comas) para generar la hoja de evaluación completa:</p>
+        <textarea id="roster-textarea" class="form-control" rows="4" placeholder="Lucía García&#10;Hugo Martín&#10;Sofía López&#10;Mateo Ruiz"></textarea>
+        <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary" onclick="importClassRoster()">GUARDAR CLASE</button>
+          <button class="btn btn-sm" onclick="toggleRosterPanel()">CERRAR</button>
         </div>
       </div>
       <div style="overflow-x:auto;">
@@ -1018,6 +1028,10 @@
         </select>
       </div>
       <div id="curriculum-content"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; justify-content:flex-end;">
+        <button class="btn btn-sm btn-primary" onclick="printCurriculumReport()">IMPRIMIR / PDF CRITERIOS</button>
+        <button class="btn btn-sm btn-sky" onclick="downloadCurriculumTxt()">DESCARGAR CRITERIOS</button>
+      </div>
     </div>
   </div>
 
@@ -1070,21 +1084,60 @@
 
     const CURRICULUM_DATA = {
       normativa: {
-        andalucia: 'Decreto 101/2023 (Andalucía · Huelva / Doñana)',
-        madrid: 'Decreto 61/2022 (Comunidad de Madrid)',
-        cataluna: 'Decret 175/2022 (Catalunya)',
-        valencia: 'Decret 106/2022 (Comunitat Valenciana)',
-        galicia: 'Decreto 155/2022 (Galicia)',
-        euskadi: 'Decreto 77/2023 (País Vasco)',
-        cyl: 'Decreto 38/2022 (Castilla y León)',
-        canarias: 'Decreto 211/2022 (Canarias)',
-        aragon: 'Orden ECD/1112/2022 (Aragón)'
+        andalucia: 'Andalucía · Decreto 100/2023 (Infantil), Decreto 101/2023 (Primaria) y Orden de 30 de mayo de 2023 (CEIP Huelva / Doñana)',
+        madrid: 'Comunidad de Madrid · Decreto 36/2022 (Infantil) y Decreto 61/2022 (Educación Primaria)',
+        cataluna: 'Cataluña · Decret 21/2023 (Infantil) y Decret 175/2022 d’ordenació dels ensenyaments de l’educació bàsica',
+        valencia: 'Comunitat Valenciana · Decret 100/2022 (Infantil) y Decret 106/2022 d’ordenació i currículum d’Educació Primària',
+        galicia: 'Galicia · Decreto 150/2022 (Infantil) y Decreto 155/2022 de ordenación e currículo da educación primaria',
+        euskadi: 'País Vasco · Decreto 75/2023 (Infantil) y Decreto 77/2023 de currículo de Educación Básica',
+        cyl: 'Castilla y León · Decreto 37/2022 (Infantil) y Decreto 38/2022 de ordenación y currículo de Educación Primaria',
+        canarias: 'Canarias · Decreto 196/2022 (Infantil) y Decreto 211/2022 de ordenación y currículo de Educación Primaria',
+        aragon: 'Aragón · Orden ECD/853/2022 (Infantil) y Orden ECD/1112/2022 de currículo y evaluación en Primaria'
       },
       cycles: {
-        infantil: { title: 'Infantil 5 años', ce: 'Descubrimiento del Entorno · CE 1 y CE 2', criteria: ['Relacionar iconos y colores en tableros 4×4.', 'Aplicar estrategias sencillas de ensayo-error y descarte.'] },
-        c1: { title: '1º Ciclo Primaria (1º-2º)', ce: 'Matemáticas · CE 1, CE 3 y CE 4', criteria: ['Comprender reglas de filas, columnas y vecindad.', 'Aplicar rutinas paso a paso (marcar X, colocar ficha).'] },
-        c2: { title: '2º Ciclo Primaria (3º-4º)', ce: 'Matemáticas · CE 2, CE 3 y CE 4', criteria: ['Verificar soluciones con restricciones simultáneas.', 'Formular deducciones encadenadas en 6×6.'] },
-        c3: { title: '3º Ciclo Primaria (5º-6º)', ce: 'Matemáticas · CE 2, CE 4 y CE 7', criteria: ['Modelizar retos complejos (8×8, 9×9, 10×10) por eliminación.', 'Autorregular la frustración y colaborar en retos online.'] }
+        infantil: {
+          title: 'Educación Infantil · 2.º Ciclo (5 años)',
+          ce: 'Área 2: Descubrimiento y Exploración del Entorno · Competencias Específicas 1 y 2',
+          saberes: 'Atributos y relaciones lógicas (color, forma, posición); iniciación al pensamiento computacional y resolución de retos manipulativos/digitales 4×4.',
+          criteria: [
+            'CE 1.1. Identificar y establecer relaciones entre elementos del entorno natural de Doñana (flamenco, fresón, tortuga, pino) atendiendo a atributos de color, forma y posición espacial en cuadrículas 4×4.',
+            'CE 2.2. Aplicar estrategias sencillas de ensayo-error, descarte lógico y verificación visual para resolver puzles de reglas básicas sin repetición.',
+            'CE 2.4. Mostrar iniciativa, perseverancia y disfrute ante los retos lógicos, aceptando el error como parte natural del aprendizaje.'
+          ]
+        },
+        c1: {
+          title: '1.º Ciclo de Educación Primaria (1.º y 2.º)',
+          ce: 'Matemáticas · Competencias Específicas 1, 3, 4 y 7',
+          saberes: 'Sentido espacial (filas, columnas y vecindad); sentido algebraico y pensamiento computacional (algoritmos sencillos de descarte en tableros 4×4 y 5×5); sentido socioafectivo.',
+          criteria: [
+            'CE 1.1. Comprender las condiciones y reglas de una situación lógica sencilla (filas, columnas, regiones y no adyacencia) identificando los datos relevantes antes de actuar.',
+            'CE 3.2. Formular y comprobar conjeturas elementales sobre la posición correcta de números o fichas, explicando oralmente por qué una casilla queda descartada.',
+            'CE 4.1. Describir y aplicar rutinas paso a paso (marcar casillas vacías con X para reducir posibilidades y colocar la ficha válida) en tableros 4×4 y 5×5.',
+            'CE 7.1. Gestionar las emociones propias ante el error o la dificultad, manteniendo la atención y la constancia durante el reto.'
+          ]
+        },
+        c2: {
+          title: '2.º Ciclo de Educación Primaria (3.º y 4.º)',
+          ce: 'Matemáticas · Competencias Específicas 2, 3, 4 y 7',
+          saberes: 'Razonamiento deductivo y verificación de restricciones simultáneas; descomposición de problemas en subproblemas (Sudoku 6×6 y LinceDoku 6×6); autorregulación y cooperación.',
+          criteria: [
+            'CE 2.1. Comparar y emplear diferentes estrategias de resolución, verificando de forma autónoma que la solución cumple todas las restricciones simultáneas (fila, columna, región y diagonal).',
+            'CE 3.2. Elaborar deducciones lógicas encadenadas para resolver tableros 6×6 sin recurrir al azar, justificando sus decisiones.',
+            'CE 4.2. Emplear herramientas digitales y pensamiento computacional para modelizar y depurar errores en retos lógicos estructurados.',
+            'CE 7.2. Participar respetuosamente en retos compartidos y duelos de aula, valorando el esfuerzo propio y el de los compañeros.'
+          ]
+        },
+        c3: {
+          title: '3.º Ciclo de Educación Primaria (5.º y 6.º)',
+          ce: 'Matemáticas · Competencias Específicas 2, 3, 4 y 7',
+          saberes: 'Pensamiento computacional avanzado (eliminación sistemática, restricciones múltiples y optimización en Sudoku 9×9 y LinceDoku 8×8 / 10×10); autonomía y competencia digital.',
+          criteria: [
+            'CE 2.2. Comprobar la validez matemática de las soluciones obtenidas en retos complejos (8×8, 9×9 y 10×10), detectando y corrigiendo inconsistencias con autonomía.',
+            'CE 3.1. Formular hipótesis lógicas complejas y cadenas de descarte para resolver situaciones de alta demanda cognitiva.',
+            'CE 4.2. Modelizar problemas de lógica combinatoria descomponiéndolos en subproblemas manejables y transfiriendo estrategias entre distintos modos de juego.',
+            'CE 7.1. Desarrollar estrategias de autorregulación emocional, perseverancia y gestión del tiempo en retos individuales, diarios y online.'
+          ]
+        }
       }
     };
 
@@ -1524,26 +1577,105 @@
       const log = getClassroomLog(); document.getElementById('classroom-stats').textContent = `Total: ${log.length} partidas`;
       document.getElementById('classroom-tbody').innerHTML = log.length ? log.map(r=>`<tr><td>${r.date}</td><td><strong>${escapeHtml(r.student)}</strong></td><td>${escapeHtml(r.group)}</td><td>${escapeHtml(r.activity)}</td><td>${r.time}</td><td>${r.hints}</td><td><span class="badge">${r.level}</span></td></tr>`).join('') : '<tr><td colspan="7" style="text-align:center;">Sin registros todavía.</td></tr>';
     }
+    function toggleRosterPanel() {
+      const p = document.getElementById('roster-panel');
+      p.style.display = p.style.display === 'none' ? 'block' : 'none';
+    }
+    function importClassRoster() {
+      const raw = document.getElementById('roster-textarea').value.trim();
+      if (!raw) return showToast('ESCRIBE LOS NOMBRES DE LA CLASE');
+      const names = raw.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+      const group = document.getElementById('input-group').value.trim() || 'Clase';
+      const cfg = getLevelConfig();
+      const log = getClassroomLog();
+      const today = new Date().toLocaleDateString('es-ES');
+      names.reverse().forEach(name => {
+        log.unshift({
+          date: today, student: name, group,
+          activity: `${state.mode==='lince'?'LinceDoku':'Sudoku'} ${cfg.label}`,
+          time: '--:--', hints: 0, level: 'Pendiente'
+        });
+      });
+      localStorage.setItem('donanadoku_classroom_log', JSON.stringify(log.slice(0, 300)));
+      document.getElementById('roster-textarea').value = '';
+      toggleRosterPanel();
+      renderClassroomLog();
+      showToast(`${names.length} ALUMNOS AÑADIDOS`);
+    }
+    function getCycleKeyFromLevel() {
+      if (state.levelId === '4' || state.levelId === '4i') return 'infantil';
+      if (state.levelId === '5' || state.levelId === '4n') return 'c1';
+      if (state.levelId === '6') return 'c2';
+      return 'c3';
+    }
     function printClassroomLog() {
-      const log = getClassroomLog(), c = document.getElementById('select-ccaa-quick');
-      document.getElementById('print-report').innerHTML = `<h2>ProferPerdIA · Registro de Aula</h2><p>Fecha: ${new Date().toLocaleDateString('es-ES')} · CCAA: ${escapeHtml(c.options[c.selectedIndex].text)}</p><table><thead><tr><th>Fecha</th><th>Alumno/a</th><th>Clase</th><th>Actividad</th><th>Tiempo</th><th>Pistas</th><th>Desempeño</th></tr></thead><tbody>${log.map(r=>`<tr><td>${r.date}</td><td>${escapeHtml(r.student)}</td><td>${escapeHtml(r.group)}</td><td>${escapeHtml(r.activity)}</td><td>${r.time}</td><td>${r.hints}</td><td>${r.level}</td></tr>`).join('')}</tbody></table>`;
+      const log = getClassroomLog();
+      const ccaaKey = document.getElementById('select-ccaa-quick').value;
+      const cycKey = document.getElementById('cur-cycle') ? document.getElementById('cur-cycle').value : getCycleKeyFromLevel();
+      const cur = CURRICULUM_DATA.cycles[cycKey];
+      const group = document.getElementById('input-group').value.trim() || 'Grupo de Aula';
+      document.getElementById('print-report').innerHTML = `
+        <h2 style="margin:0 0 4px;">La Profe PerdIA · Informe Oficial de Evaluación de Aula (DoñanaDoku &amp; Sudokus)</h2>
+        <p style="margin:2px 0; font-size:12px;"><strong>Clase/Grupo:</strong> ${escapeHtml(group)} · <strong>Fecha:</strong> ${new Date().toLocaleDateString('es-ES')} · <strong>Registros:</strong> ${log.length}</p>
+        <p style="margin:2px 0 8px; font-size:12px;"><strong>Marco normativo LOMLOE:</strong> ${CURRICULUM_DATA.normativa[ccaaKey]}</p>
+        <div style="border:1px solid #bbb; padding:8px 10px; margin-bottom:10px; background:#f9fafb; font-size:11.5px;">
+          <strong>${cur.title}</strong> — ${cur.ce}<br/>
+          <em>Saberes básicos:</em> ${cur.saberes}
+          <ul style="margin:6px 0 0; padding-left:18px;">${cur.criteria.map(x => `<li>${x}</li>`).join('')}</ul>
+        </div>
+        <table>
+          <thead><tr><th>Fecha</th><th>Alumno/a</th><th>Clase</th><th>Actividad</th><th>Tiempo</th><th>Pistas</th><th>Desempeño LOMLOE</th><th>Observaciones</th></tr></thead>
+          <tbody>${log.length ? log.map(r=>`<tr><td>${r.date}</td><td>${escapeHtml(r.student)}</td><td>${escapeHtml(r.group)}</td><td>${escapeHtml(r.activity)}</td><td>${r.time}</td><td>${r.hints}</td><td>${r.level}</td><td></td></tr>`).join('') : '<tr><td colspan="8">Sin registros todavía.</td></tr>'}</tbody>
+        </table>`;
       window.print();
     }
     function sendClassroomLog() {
       const log = getClassroomLog(); if (!log.length) return showToast('SIN REGISTROS');
-      const body = log.slice(0,30).map(r=>`- ${r.date} | ${r.student} (${r.group}) | ${r.activity} | ${r.time} | ${r.level}`).join('\n');
-      if (navigator.share) navigator.share({ title: 'Registro ProferPerdIA', text: body }).catch(()=>{});
-      else window.location.href = `mailto:?subject=Registro%20ProferPerdIA&body=${encodeURIComponent(body)}`;
+      const ccaaKey = document.getElementById('select-ccaa-quick').value;
+      const header = `Informe de Aula La Profe PerdIA (${CURRICULUM_DATA.normativa[ccaaKey]}):\n\n`;
+      const body = header + log.slice(0, 40).map(r=>`- ${r.date} | ${r.student} (${r.group}) | ${r.activity} | ${r.time} | Pistas: ${r.hints} | ${r.level}`).join('\n');
+      if (navigator.share) navigator.share({ title: 'Registro de Aula La Profe PerdIA', text: body }).catch(()=>{});
+      else window.location.href = `mailto:?subject=Registro%20de%20Aula%20ProfePerdIA&body=${encodeURIComponent(body)}`;
     }
     function exportClassroomCSV() {
       const log = getClassroomLog(); if (!log.length) return showToast('SIN REGISTROS');
-      const csv = 'Fecha;Alumno;Clase;Actividad;Tiempo;Pistas;Desempeno\n' + log.map(r=>`${r.date};"${r.student}";"${r.group}";"${r.activity}";${r.time};${r.hints};${r.level}`).join('\n');
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8;'})); a.download = 'registro_aula.csv'; a.click();
+      const ccaaKey = document.getElementById('select-ccaa-quick').value;
+      const meta = `# Normativa LOMLOE;${CURRICULUM_DATA.normativa[ccaaKey]}\n`;
+      const csv = '\uFEFF' + meta + 'Fecha;Alumno;Clase;Actividad;Tiempo;Pistas;Desempeno_LOMLOE\n' + log.map(r=>`${r.date};"${r.student}";"${r.group}";"${r.activity}";${r.time};${r.hints};${r.level}`).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8;'})); a.download = 'evaluacion_clase_donanadoku.csv'; a.click();
     }
     function clearClassroomLog() { if(confirm('¿Borrar registro?')){ localStorage.removeItem('donanadoku_classroom_log'); renderClassroomLog(); } }
     function renderCurriculum() {
       const ccaa = document.getElementById('cur-ccaa').value, cyc = document.getElementById('cur-cycle').value, d = CURRICULUM_DATA.cycles[cyc];
-      document.getElementById('curriculum-content').innerHTML = `<div class="badge" style="margin-bottom:8px;">${CURRICULUM_DATA.normativa[ccaa]}</div><h4 style="margin:4px 0;">${d.title}</h4><p style="font-size:0.86rem;color:var(--muted);">${d.ce}</p><ul>${d.criteria.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+      document.getElementById('curriculum-content').innerHTML = `
+        <div class="badge" style="margin-bottom:8px; white-space:normal; line-height:1.35;">${CURRICULUM_DATA.normativa[ccaa]}</div>
+        <h4 style="margin:6px 0; font-family:var(--font-game); font-size:0.88rem;">${d.title}</h4>
+        <p style="font-size:0.86rem; font-weight:700; color:var(--wood-mid); margin:0 0 6px;">${d.ce}</p>
+        <p style="font-size:0.84rem; color:var(--muted); margin:0 0 10px;"><strong>Saberes básicos:</strong> ${d.saberes}</p>
+        <ul style="padding-left:18px; font-size:0.88rem; line-height:1.5; margin:0 0 12px;">${d.criteria.map(x=>`<li style="margin-bottom:6px;">${x}</li>`).join('')}</ul>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:8px; font-size:0.78rem;">
+          <div style="background:#FFF; border-left:4px solid #F43F5E; padding:8px; border-radius:8px;"><strong>Iniciado (1★)</strong><br/>Requiere apoyo guiado o más de 2 pistas.</div>
+          <div style="background:#FFF; border-left:4px solid #F59E0B; padding:8px; border-radius:8px;"><strong>En proceso (2★)</strong><br/>Resuelve con 1-2 pistas y detecta conflictos.</div>
+          <div style="background:#FFF; border-left:4px solid #22C55E; padding:8px; border-radius:8px;"><strong>Excelente (3★)</strong><br/>Resuelve de forma autónoma y sin pistas.</div>
+        </div>`;
+    }
+    function printCurriculumReport() {
+      const ccaa = document.getElementById('cur-ccaa').value, cyc = document.getElementById('cur-cycle').value, d = CURRICULUM_DATA.cycles[cyc];
+      document.getElementById('print-report').innerHTML = `
+        <h2>La Profe PerdIA · Criterios de Evaluación LOMLOE (DoñanaDoku &amp; Sudokus)</h2>
+        <p><strong>Normativa:</strong> ${CURRICULUM_DATA.normativa[ccaa]}</p>
+        <h3>${d.title}</h3>
+        <p><strong>${d.ce}</strong></p>
+        <p><strong>Saberes básicos:</strong> ${d.saberes}</p>
+        <ul>${d.criteria.map(x=>`<li style="margin-bottom:6px;">${x}</li>`).join('')}</ul>
+        <h4>Rúbrica de desempeño</h4>
+        <ul><li><strong>Iniciado (1★):</strong> Requiere apoyo guiado o más de 2 pistas.</li><li><strong>En proceso (2★):</strong> Resuelve con 1-2 pistas y detecta conflictos.</li><li><strong>Excelente (3★):</strong> Resuelve de forma autónoma sin pistas.</li></ul>`;
+      window.print();
+    }
+    function downloadCurriculumTxt() {
+      const ccaa = document.getElementById('cur-ccaa').value, cyc = document.getElementById('cur-cycle').value, d = CURRICULUM_DATA.cycles[cyc];
+      const txt = `LA PROFE PERDIA · CRITERIOS DE EVALUACION LOMLOE (DONANADOKU & SUDOKUS)\nNormativa: ${CURRICULUM_DATA.normativa[ccaa]}\nEtapa/Ciclo: ${d.title}\n${d.ce}\nSaberes basicos: ${d.saberes}\n\nCRITERIOS DE EVALUACION:\n- ${d.criteria.join('\n- ')}\n`;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type:'text/plain;charset=utf-8;'})); a.download = `criterios_lomloe_${ccaa}_${cyc}.txt`; a.click();
     }
 
     function openModal(id) {
