@@ -1078,6 +1078,17 @@
         <button id="tab-howto-lince" class="btn btn-sm btn-primary" style="flex:1;" onclick="switchHowtoTab('lince')">LINCEDOKU</button>
         <button id="tab-howto-sudoku" class="btn btn-sm" style="flex:1;" onclick="switchHowtoTab('sudoku')">SUDOKU CLASICO</button>
       </div>
+      <div style="background:#1E1B2E; border-radius:14px; padding:10px; margin-bottom:12px; text-align:center;">
+        <canvas id="tutorial-canvas" width="440" height="210" style="width:100%; max-width:440px; height:auto; border-radius:10px; background:#FFF9EE; display:block; margin:0 auto;"></canvas>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px;">
+          <button id="btn-tut-play" class="btn btn-sm btn-amber" onclick="toggleTutorialPlay()">PAUSAR</button>
+          <div style="flex:1; height:8px; background:rgba(255,255,255,0.2); border-radius:999px; overflow:hidden;">
+            <div id="tut-progress" style="width:0%; height:100%; background:#22C55E; transition:width 0.2s linear;"></div>
+          </div>
+          <span id="tut-step-label" style="font-family:var(--font-game); font-size:0.68rem; color:#FEF08A;">PASO 1/4</span>
+        </div>
+        <div id="tut-caption" style="color:#FFF; font-size:0.82rem; font-weight:700; margin-top:6px;"></div>
+      </div>
       <div id="howto-lince-body" style="background:#FFF; border:2.5px solid #D5C3A5; border-radius:16px; padding:16px; line-height:1.55;">
         <h4 style="font-family:var(--font-game); margin:0 0 8px; color:var(--emerald-d);">OBJETIVO DE LINCEDOKU</h4>
         <p style="margin:0 0 10px;">Protege el Parque de Doñana colocando <strong>exactamente 1 guardián (Lince o Flamenco)</strong> en:</p>
@@ -1240,6 +1251,11 @@
 
   <div id="toast"></div>
   <div id="print-report"></div>
+  <!-- Royalty-free Orchestral Adventure Soundtrack (Kevin MacLeod, incompetech.com, CC BY 4.0) -->
+  <audio id="bgm-audio" loop preload="none" crossorigin="anonymous">
+    <source src="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Call%20to%20Adventure.mp3" type="audio/mpeg" />
+    <source src="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Heroic%20Age.mp3" type="audio/mpeg" />
+  </audio>
 
   <script>
     /* =========================================================
@@ -1490,13 +1506,32 @@
       osc.start(now); osc.stop(now+dur+0.05);
     }
     function toggleMusic() {
-      initAudio(); const btn = document.getElementById('btn-music');
-      if (audio.playing) { audio.playing = false; clearInterval(audio.timer); btn.textContent = 'MUSICA: OFF'; }
-      else { audio.playing = true; btn.textContent = 'MUSICA: ON'; audio.timer = setInterval(() => {
-        const f = audio.fib[audio.step % audio.fib.length];
-        playWarmNote(audio.scale[(f + audio.step) % audio.scale.length], 1.2, 0.15, true);
-        audio.step++;
-      }, 1100); }
+      const btn = document.getElementById('btn-music');
+      const bgm = document.getElementById('bgm-audio');
+      if (audio.playing) {
+        audio.playing = false;
+        clearInterval(audio.timer);
+        if (bgm) { bgm.pause(); }
+        btn.textContent = 'MUSICA: OFF';
+      } else {
+        audio.playing = true;
+        btn.textContent = 'MUSICA: ON';
+        if (bgm) {
+          bgm.volume = 0.38;
+          const p = bgm.play();
+          if (p && p.catch) {
+            p.catch(() => {
+              // Fallback to Web Audio if school firewall blocks external MP3
+              initAudio();
+              audio.timer = setInterval(() => {
+                const f = audio.fib[audio.step % audio.fib.length];
+                playWarmNote(audio.scale[(f + audio.step) % audio.scale.length], 1.2, 0.15, true);
+                audio.step++;
+              }, 1100);
+            });
+          }
+        }
+      }
     }
     function sfxToken() { playWarmNote(587.33, 0.2, 0.16, false); }
     function sfxX() { playWarmNote(329.63, 0.1, 0.08, false); }
@@ -1609,12 +1644,80 @@
       else prompt('Comparte este enlace:', url);
     }
 
-    /* How-to-Play Tabs, Fullscreen & PWA / PDI Download */
+    /* How-to-Play Tabs, Animated Step-by-Step Video Tutorial, Fullscreen & PWA */
+    const tut = { timer: null, playing: true, step: 0, mode: 'lince' };
+    const TUT_STEPS = {
+      lince: [
+        { cap: 'PASO 1: Observa las regiones de color. Debe ir 1 lince por fila, columna y color.', marks: [{r:0,c:1,t:'L'}] },
+        { cap: 'PASO 2: Marca con X las casillas alrededor (¡nunca pueden tocarse ni en diagonal!).', marks: [{r:0,c:1,t:'L'},{r:0,c:0,t:'X'},{r:0,c:2,t:'X'},{r:1,c:0,t:'X'},{r:1,c:1,t:'X'},{r:1,c:2,t:'X'}] },
+        { cap: 'PASO 3: Al descartar con X, queda libre la casilla correcta en la siguiente fila.', marks: [{r:0,c:1,t:'L'},{r:1,c:3,t:'L'},{r:0,c:0,t:'X'},{r:1,c:1,t:'X'},{r:1,c:2,t:'X'}] },
+        { cap: 'PASO 4: ¡Completa los 4 linces sin repetir fila, columna ni color y sin tocarse!', marks: [{r:0,c:1,t:'L'},{r:1,c:3,t:'L'},{r:2,c:0,t:'L'},{r:3,c:2,t:'L'}] }
+      ],
+      sudoku: [
+        { cap: 'PASO 1: Selecciona una casilla vacía. Se iluminan su fila, columna y caja.', marks: [{r:0,c:0,t:'1'},{r:0,c:1,t:'2'},{r:0,c:2,t:'3'}] },
+        { cap: 'PASO 2: Mira qué número falta en esa fila (del 1 al 4 sin repetir).', marks: [{r:0,c:0,t:'1'},{r:0,c:1,t:'2'},{r:0,c:2,t:'3'},{r:0,c:3,t:'4'}] },
+        { cap: 'PASO 3: Comprueba que tampoco se repita en su columna ni en su caja 2×2.', marks: [{r:0,c:0,t:'1'},{r:0,c:1,t:'2'},{r:0,c:2,t:'3'},{r:0,c:3,t:'4'},{r:1,c:0,t:'3'},{r:1,c:1,t:'4'}] },
+        { cap: 'PASO 4: ¡Rellena todo el tablero usando el teclado inferior y gana estrellas!', marks: [{r:0,c:0,t:'1'},{r:0,c:1,t:'2'},{r:0,c:2,t:'3'},{r:0,c:3,t:'4'},{r:1,c:0,t:'3'},{r:1,c:1,t:'4'},{r:1,c:2,t:'1'},{r:1,c:3,t:'2'}] }
+      ]
+    };
+
+    function drawTutorialFrame() {
+      const c = document.getElementById('tutorial-canvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      const steps = TUT_STEPS[tut.mode];
+      const cur = steps[tut.step % steps.length];
+      document.getElementById('tut-caption').textContent = cur.cap;
+      document.getElementById('tut-step-label').textContent = `PASO ${(tut.step % steps.length) + 1}/${steps.length}`;
+      document.getElementById('tut-progress').style.width = `${(((tut.step % steps.length) + 1) / steps.length) * 100}%`;
+
+      const size = 4, cell = 42, ox = (c.width - size * cell) / 2, oy = 20;
+      const regMap = [[0,0,1,1],[0,2,1,1],[2,2,3,3],[2,3,3,3]];
+      for (let r = 0; r < size; r++) {
+        for (let col = 0; col < size; col++) {
+          ctx.fillStyle = tut.mode === 'lince' ? REGION_COLORS[regMap[r][col]] : ((Math.floor(r/2)+Math.floor(col/2))%2===0 ? '#FEF3C7' : '#E0F2FE');
+          ctx.fillRect(ox + col*cell, oy + r*cell, cell, cell);
+          ctx.strokeStyle = '#1E1B2E';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(ox + col*cell, oy + r*cell, cell, cell);
+        }
+      }
+      cur.marks.forEach(m => {
+        const cx = ox + m.c*cell + cell/2, cy = oy + m.r*cell + cell/2;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        if (m.t === 'L') {
+          ctx.fillStyle = '#D97706'; ctx.beginPath(); ctx.arc(cx, cy, 13, 0, Math.PI*2); ctx.fill();
+          ctx.strokeStyle = '#1E1B2E'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = '#FFF'; ctx.font = 'bold 12px Bungee, sans-serif'; ctx.fillText('L', cx, cy+1);
+        } else if (m.t === 'X') {
+          ctx.fillStyle = '#BE123C'; ctx.font = 'bold 18px sans-serif'; ctx.fillText('✕', cx, cy+1);
+        } else {
+          ctx.fillStyle = '#1E1B2E'; ctx.font = 'bold 18px Bungee, sans-serif'; ctx.fillText(m.t, cx, cy+1);
+        }
+      });
+    }
+
+    function startTutorialLoop() {
+      clearInterval(tut.timer);
+      tut.step = 0; tut.playing = true;
+      document.getElementById('btn-tut-play').textContent = 'PAUSAR';
+      drawTutorialFrame();
+      tut.timer = setInterval(() => { if (tut.playing) { tut.step = (tut.step + 1) % 4; drawTutorialFrame(); } }, 2600);
+    }
+
+    function toggleTutorialPlay() {
+      tut.playing = !tut.playing;
+      document.getElementById('btn-tut-play').textContent = tut.playing ? 'PAUSAR' : 'REPRODUCIR';
+    }
+
     function switchHowtoTab(tab) {
+      tut.mode = tab;
       document.getElementById('howto-lince-body').style.display = tab === 'lince' ? 'block' : 'none';
       document.getElementById('howto-sudoku-body').style.display = tab === 'sudoku' ? 'block' : 'none';
       document.getElementById('tab-howto-lince').classList.toggle('btn-primary', tab === 'lince');
       document.getElementById('tab-howto-sudoku').classList.toggle('btn-primary', tab === 'sudoku');
+      startTutorialLoop();
     }
 
     function toggleFullscreen() {
