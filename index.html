@@ -1,0 +1,2427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ProferPerdIA · DoñanaDoku & Sudokus</title>
+  <style>
+    :root {
+      --bg-sand: #FBF7F0;
+      --bg-card: #FFFFFF;
+      --pine-dark: #2F5249;
+      --pine: #4A7C59;
+      --pine-soft: #E6F2EA;
+      --flamingo: #EE7B82;
+      --flamingo-soft: #FDECEF;
+      --marsh: #3D7A9E;
+      --marsh-soft: #E5F1F8;
+      --sunset: #F29E4C;
+      --sunset-soft: #FEF3E6;
+      --dune: #E6D5B8;
+      --ink: #24342F;
+      --muted: #62756E;
+      --danger: #D94F4F;
+      --danger-soft: #FCE8E8;
+      --shadow-sm: 0 4px 12px rgba(47, 82, 73, 0.08);
+      --shadow-md: 0 10px 28px rgba(47, 82, 73, 0.12);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font: 'Nunito', 'Quicksand', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(242, 158, 76, 0.12), transparent 35%),
+        radial-gradient(circle at 90% 15%, rgba(238, 123, 130, 0.14), transparent 35%),
+        radial-gradient(circle at 50% 95%, rgba(61, 122, 158, 0.10), transparent 40%),
+        var(--bg-sand);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* Header */
+    header.topbar {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(47, 82, 73, 0.1);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--sunset-soft), var(--flamingo-soft));
+      border: 2px solid var(--sunset);
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-title {
+      line-height: 1.1;
+    }
+
+    .brand-title h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--pine-dark);
+      font-weight: 800;
+    }
+
+    .brand-title span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
+      background: #fff;
+      color: var(--ink);
+      border: 1.5px solid rgba(47, 82, 73, 0.15);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+
+    .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--pine), var(--pine-dark));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .btn-flamingo {
+      background: linear-gradient(135deg, var(--flamingo), #E05E67);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .btn-sunset {
+      background: linear-gradient(135deg, var(--sunset), #E57F2D);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .btn-marsh {
+      background: linear-gradient(135deg, var(--marsh), #2D6180);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .btn-soft {
+      background: var(--pine-soft);
+      color: var(--pine-dark);
+      border-color: rgba(74, 124, 89, 0.25);
+    }
+
+    .btn-music-on {
+      background: var(--marsh-soft);
+      color: var(--marsh);
+      border-color: var(--marsh);
+    }
+
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
+
+    /* Main Container */
+    main {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+      flex: 1;
+    }
+
+    .view { display: none; animation: fadeIn 0.25s ease; }
+    .view.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Home Screen */
+    .hero-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(47, 82, 73, 0.08);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -30px;
+      bottom: -30px;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(242,158,76,0.18), transparent 70%);
+      pointer-events: none;
+    }
+
+    .mascot-box {
+      width: 112px;
+      height: 112px;
+      border-radius: 26px;
+      background: linear-gradient(145deg, var(--sunset-soft), var(--pine-soft));
+      border: 3px solid #fff;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .hero-text h2 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      color: var(--pine-dark);
+    }
+
+    .hero-text p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--pine-soft);
+      color: var(--pine-dark);
+    }
+
+    .badge.pink { background: var(--flamingo-soft); color: #B8424A; }
+    .badge.blue { background: var(--marsh-soft); color: #2A5F7D; }
+    .badge.orange { background: var(--sunset-soft); color: #B4631A; }
+
+    /* Setup Grid */
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(47, 82, 73, 0.08);
+    }
+
+    .card h3 {
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+      color: var(--pine-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mode-card {
+      border: 2px solid rgba(47, 82, 73, 0.14);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: #fff;
+      text-align: left;
+    }
+
+    .mode-card:hover { border-color: var(--pine); background: var(--pine-soft); }
+    .mode-card.selected {
+      border-color: var(--pine-dark);
+      background: linear-gradient(145deg, var(--pine-soft), #fff);
+      box-shadow: 0 0 0 3px rgba(74, 124, 89, 0.18);
+    }
+
+    .mode-card .mode-icon { font-size: 1.8rem; margin-bottom: 6px; display: block; }
+    .mode-card strong { display: block; font-size: 0.98rem; color: var(--pine-dark); }
+    .mode-card small { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+
+    .level-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .level-btn {
+      border: 2px solid rgba(47, 82, 73, 0.14);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background: #fff;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .level-btn:hover { border-color: var(--sunset); background: var(--sunset-soft); }
+    .level-btn.selected {
+      border-color: var(--sunset);
+      background: var(--sunset-soft);
+      box-shadow: 0 0 0 3px rgba(242, 158, 76, 0.22);
+    }
+
+    .level-btn strong { display: block; font-size: 0.9rem; color: var(--ink); }
+    .level-btn span { font-size: 0.78rem; color: var(--muted); }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(47, 82, 73, 0.08);
+    }
+
+    .student-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+      background: rgba(255,255,255,0.75);
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 1px dashed rgba(47, 82, 73, 0.22);
+    }
+
+    .student-bar input, .student-bar select, .form-control {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid rgba(47, 82, 73, 0.2);
+      font-family: inherit;
+      font-size: 0.88rem;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    /* Game View */
+    .game-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      background: var(--bg-card);
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .game-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--bg-sand);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--pine-dark);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid rgba(47, 82, 73, 0.12);
+    }
+
+    .duel-banner {
+      background: linear-gradient(135deg, var(--marsh), var(--pine-dark));
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .duel-banner.active { display: flex; }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .board-container {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .rules-strip {
+      width: 100%;
+      background: var(--pine-soft);
+      color: var(--pine-dark);
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .feedback-toast {
+      min-height: 28px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--danger);
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .feedback-toast.ok { color: var(--pine); }
+
+    /* Board Grid */
+    .board {
+      display: grid;
+      width: min(100%, 500px);
+      aspect-ratio: 1 / 1;
+      border: 3px solid var(--pine-dark);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--pine-dark);
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: 800;
+      transition: background 0.12s ease, transform 0.08s ease, box-shadow 0.12s ease;
+      border: 1px solid rgba(47, 82, 73, 0.22);
+      background: #fff;
+    }
+
+    .cell:active { transform: scale(0.95); }
+
+    /* LinceDoku Region Borders */
+    .cell.reg-top { border-top: 2.5px solid #2F5249; }
+    .cell.reg-bottom { border-bottom: 2.5px solid #2F5249; }
+    .cell.reg-left { border-left: 2.5px solid #2F5249; }
+    .cell.reg-right { border-right: 2.5px solid #2F5249; }
+
+    .cell .x-mark {
+      font-size: 1.1em;
+      color: rgba(47, 82, 73, 0.42);
+      font-weight: 800;
+      pointer-events: none;
+    }
+
+    .cell .token-mark {
+      font-size: 1.55em;
+      line-height: 1;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.16));
+      animation: popIn 0.16s cubic-bezier(0.2, 1.4, 0.4, 1);
+      pointer-events: none;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.4); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .cell.conflict {
+      box-shadow: inset 0 0 0 3px var(--danger) !important;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(217, 79, 79, 0.16),
+        rgba(217, 79, 79, 0.16) 6px,
+        transparent 6px,
+        transparent 12px
+      );
+    }
+
+    /* Sudoku Specific */
+    .cell.sudoku-fixed {
+      background: #F4EFE6;
+      color: var(--pine-dark);
+      font-weight: 900;
+    }
+
+    .cell.sudoku-user {
+      color: var(--marsh);
+    }
+
+    .cell.sudoku-selected {
+      background: #DCEEF8 !important;
+      box-shadow: inset 0 0 0 3px var(--marsh);
+    }
+
+    .cell.sudoku-related {
+      background: #F2F8FC;
+    }
+
+    .cell.sudoku-same {
+      background: #FDEFD8;
+    }
+
+    .cell.box-right { border-right: 3px solid var(--pine-dark); }
+    .cell.box-bottom { border-bottom: 3px solid var(--pine-dark); }
+
+    /* Controls below board */
+    .board-controls {
+      width: 100%;
+      max-width: 500px;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lince-tool-bar {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .tool-btn {
+      flex: 1;
+      min-width: 95px;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 2px solid rgba(47, 82, 73, 0.18);
+      background: #fff;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tool-btn.active {
+      border-color: var(--pine-dark);
+      background: var(--pine-soft);
+      color: var(--pine-dark);
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(46px, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    .key-btn {
+      padding: 12px 6px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      border-radius: var(--radius-sm);
+      border: 2px solid rgba(47, 82, 73, 0.18);
+      background: #fff;
+      color: var(--pine-dark);
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+      transition: transform 0.1s ease, background 0.12s ease;
+    }
+
+    .key-btn:hover { background: var(--pine-soft); }
+    .key-btn:active { transform: scale(0.94); }
+    .key-btn.erase { background: var(--flamingo-soft); color: #B8424A; border-color: rgba(238,123,130,0.4); }
+
+    /* Sidebar */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .fact-box {
+      background: linear-gradient(155deg, #FFFBF3, var(--sunset-soft));
+      border: 1.5px solid rgba(242, 158, 76, 0.35);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .fact-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      color: #A85B16;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .fact-box p {
+      margin: 0;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .token-picker {
+      display: flex;
+      gap: 8px;
+    }
+
+    .token-choice {
+      flex: 1;
+      padding: 8px;
+      border-radius: var(--radius-sm);
+      border: 2px solid rgba(47, 82, 73, 0.15);
+      background: #fff;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .token-choice.active {
+      border-color: var(--flamingo);
+      background: var(--flamingo-soft);
+      color: #A63A42;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 42, 37, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 500;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      max-width: 780px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+      position: relative;
+      animation: popIn 0.2s ease;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(47, 82, 73, 0.1);
+      padding-bottom: 10px;
+    }
+
+    .modal-header h3 { margin: 0; color: var(--pine-dark); font-size: 1.25rem; }
+
+    .close-btn {
+      background: var(--bg-sand);
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    /* Tables for Classroom & Curriculum */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      margin-top: 10px;
+    }
+
+    .data-table th, .data-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(47, 82, 73, 0.12);
+      text-align: left;
+    }
+
+    .data-table th {
+      background: var(--pine-soft);
+      color: var(--pine-dark);
+      font-weight: 800;
+    }
+
+    .stars-display {
+      font-size: 2.2rem;
+      letter-spacing: 6px;
+      margin: 10px 0;
+    }
+
+    .rubric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .rubric-item {
+      background: var(--bg-sand);
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      border-left: 4px solid var(--pine);
+    }
+
+    /* Toast notification */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--pine-dark);
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.25s ease;
+      z-index: 1000;
+    }
+
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    footer {
+      text-align: center;
+      padding: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 860px) {
+      .setup-grid, .game-layout { grid-template-columns: 1fr; }
+      .hero-card { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+      .hero-badges { justify-content: center; }
+    }
+
+    @media (max-width: 520px) {
+      .mode-options, .level-list { grid-template-columns: 1fr; }
+      header.topbar { padding: 8px 12px; }
+      .brand-title h1 { font-size: 1rem; }
+    }
+
+    /* Print Styles for Classroom Evaluation Report */
+    #print-report { display: none; }
+    @media print {
+      body > *:not(#print-report) { display: none !important; }
+      #print-report {
+        display: block !important;
+        padding: 20px;
+        background: #fff;
+        color: #111;
+      }
+      #print-report h2 { margin: 0 0 6px; color: #2F5249; }
+      #print-report table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12px; }
+      #print-report th, #print-report td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
+      #print-report th { background: #E6F2EA; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <header class="topbar">
+    <div class="brand" onclick="showView('home')" title="Volver al inicio">
+      <div class="brand-logo" aria-hidden="true">
+        <!-- Cute Iberian Lynx SVG Mascot -->
+        <svg viewBox="0 0 64 64" width="34" height="34">
+          <polygon points="14,24 10,6 26,16" fill="#E69A53"/>
+          <polygon points="50,24 54,6 38,16" fill="#E69A53"/>
+          <path d="M10,6 L8,2 M54,6 L56,2" stroke="#2F5249" stroke-width="2.5" stroke-linecap="round"/>
+          <ellipse cx="32" cy="36" rx="22" ry="19" fill="#F2B16D"/>
+          <path d="M10,38 Q6,45 14,47 Q18,44 16,38 Z" fill="#FBF3E4"/>
+          <path d="M54,38 Q58,45 50,47 Q46,44 48,38 Z" fill="#FBF3E4"/>
+          <circle cx="24" cy="33" r="3.2" fill="#24342F"/>
+          <circle cx="40" cy="33" r="3.2" fill="#24342F"/>
+          <circle cx="25" cy="32" r="1" fill="#fff"/>
+          <circle cx="41" cy="32" r="1" fill="#fff"/>
+          <polygon points="29,39 35,39 32,43" fill="#EE7B82"/>
+          <path d="M28,45 Q32,48 36,45" fill="none" stroke="#24342F" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-title">
+        <h1>ProferPerdIA · DoñanaDoku</h1>
+        <span>Lógica matemática &amp; naturaleza de Huelva</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="btn-music" class="btn btn-sm" onclick="toggleMusic()">🎵 Música: OFF</button>
+      <button class="btn btn-sm btn-soft" onclick="openModal('modal-fact')">🌿 Dato Curioso</button>
+      <button class="btn btn-sm btn-soft" onclick="openModal('modal-classroom')">📊 Registro Aula</button>
+      <button class="btn btn-sm btn-soft" onclick="openModal('modal-curriculum')">📚 LOMLOE CCAA</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view active">
+      <div class="hero-card">
+        <div class="mascot-box">
+          <svg viewBox="0 0 80 80" width="88" height="88" aria-label="Lince Ibérico de Doñana">
+            <polygon points="18,30 12,8 32,20" fill="#DF8F47"/>
+            <polygon points="62,30 68,8 48,20" fill="#DF8F47"/>
+            <polygon points="19,27 16,13 28,21" fill="#FDECEF"/>
+            <polygon points="61,27 64,13 52,21" fill="#FDECEF"/>
+            <path d="M12,8 L9,2 M68,8 L71,2" stroke="#2F5249" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="40" cy="46" rx="27" ry="23" fill="#F4B574"/>
+            <path d="M13,48 Q7,57 18,60 Q24,55 21,48 Z" fill="#FFF7EB"/>
+            <path d="M67,48 Q73,57 62,60 Q56,55 59,48 Z" fill="#FFF7EB"/>
+            <circle cx="29" cy="42" r="4" fill="#24342F"/>
+            <circle cx="51" cy="42" r="4" fill="#24342F"/>
+            <circle cx="30.5" cy="40.5" r="1.4" fill="#fff"/>
+            <circle cx="52.5" cy="40.5" r="1.4" fill="#fff"/>
+            <circle cx="23" cy="50" r="2.2" fill="#C97332" opacity="0.5"/>
+            <circle cx="57" cy="50" r="2.2" fill="#C97332" opacity="0.5"/>
+            <polygon points="36,49 44,49 40,54" fill="#EE7B82"/>
+            <path d="M35,56 Q40,61 45,56" fill="none" stroke="#24342F" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="hero-text">
+          <h2>¡Explora Doñana entrenando tu lógica!</h2>
+          <p>
+            Elige entre <strong>LinceDoku</strong> (protege el territorio del lince ibérico por regiones de colores)
+            o <strong>Sudoku Clásico</strong> (desde iconos de Huelva para 5 años hasta 9×9).
+            Ideal para móvil, tablet y pizarra digital.
+          </p>
+          <div class="hero-badges">
+            <span class="badge">🐾 5 años a 6º Primaria</span>
+            <span class="badge pink">🦩 Identidad Doñana · Huelva</span>
+            <span class="badge blue">⚔️ Modo Duelo y Reto Diario</span>
+            <span class="badge orange">🎼 Música Fibonacci relajante</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Student identification for Classroom Log -->
+      <div class="student-bar">
+        <span><strong>👩‍🏫 Aula:</strong></span>
+        <input id="input-student" type="text" placeholder="Nombre del alumno/a (ej. Lucía)" />
+        <input id="input-group" type="text" placeholder="Clase (ej. 4ºB)" style="width:120px;" />
+        <select id="select-ccaa-quick" title="Comunidad Autónoma">
+          <option value="andalucia">Andalucía (Huelva)</option>
+          <option value="madrid">Comunidad de Madrid</option>
+          <option value="cataluna">Cataluña</option>
+          <option value="valencia">Comunitat Valenciana</option>
+          <option value="galicia">Galicia</option>
+          <option value="euskadi">País Vasco</option>
+          <option value="cyl">Castilla y León</option>
+          <option value="canarias">Canarias</option>
+          <option value="aragon">Aragón</option>
+        </select>
+      </div>
+
+      <div class="setup-grid">
+        <div class="card">
+          <h3>1. Elige el Modo de Juego</h3>
+          <div class="mode-options">
+            <button class="mode-card selected" id="mode-lince" onclick="selectMode('lince')">
+              <span class="mode-icon">🐾</span>
+              <strong>LinceDoku</strong>
+              <small>Regiones de colores. 1 lince por fila, columna y color, sin tocarse.</small>
+            </button>
+            <button class="mode-card" id="mode-sudoku" onclick="selectMode('sudoku')">
+              <span class="mode-icon">🔢</span>
+              <strong>Sudoku Clásico</strong>
+              <small>Iconos de Huelva (5 años) y números 4×4, 6×6 y 9×9.</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>2. Selecciona el Nivel</h3>
+          <div class="level-list" id="level-list"></div>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="startGame({ daily: false, duel: false })">▶️ Jugar Partida</button>
+          <button class="btn btn-sunset" onclick="startGame({ daily: true, duel: false })">📅 Reto Diario</button>
+          <button class="btn btn-marsh" onclick="openDuelSetup()">⚔️ Modo Duelo (2P)</button>
+        </div>
+        <button class="btn btn-flamingo" onclick="shareCurrentConfig()">🔗 Compartir Reto Online</button>
+      </div>
+    </section>
+
+    <!-- GAME VIEW -->
+    <section id="view-game" class="view">
+      <div id="duel-banner" class="duel-banner">
+        <div>
+          <strong id="duel-turn-label">⚔️ Duelo · Turno de Jugador 1</strong>
+          <div style="font-size:0.82rem; opacity:0.9;" id="duel-sub-label">Mismo tablero · Gana quien tarde menos tiempo</div>
+        </div>
+        <div id="duel-score-pill" class="stat-pill" style="background:rgba(255,255,255,0.18); color:#fff; border:none;">
+          J1: -- | J2: --
+        </div>
+      </div>
+
+      <div class="game-header">
+        <div class="game-meta">
+          <button class="btn btn-sm" onclick="showView('home')">⬅️ Inicio</button>
+          <span class="stat-pill" id="pill-mode">🐾 LinceDoku 5×5</span>
+          <span class="stat-pill">⏱️ <span id="timer-display">00:00</span></span>
+          <span class="stat-pill">💡 Pistas: <span id="hints-display">0</span></span>
+          <span class="stat-pill" id="pill-best">🏆 Mejor: --</span>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-sunset" onclick="giveHint()">💡 Pista</button>
+          <button class="btn btn-sm" onclick="resetBoard()">🔄 Reiniciar</button>
+          <button class="btn btn-sm btn-primary" onclick="newRandomBoard()">🎲 Nuevo</button>
+          <button class="btn btn-sm btn-flamingo" onclick="shareActiveBoard()">🔗 Compartir</button>
+        </div>
+      </div>
+
+      <div class="game-layout">
+        <div class="board-container">
+          <div class="rules-strip" id="rules-strip"></div>
+          <div class="feedback-toast" id="feedback-toast"></div>
+          <div class="board" id="board" role="grid"></div>
+          <div class="board-controls" id="board-controls"></div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="card" id="token-card">
+            <h3 style="font-size:0.95rem;">🐾 Ficha guardiana</h3>
+            <div class="token-picker">
+              <button class="token-choice active" id="tok-lynx" onclick="setLinceToken('lynx')">🐱 Lince</button>
+              <button class="token-choice" id="tok-flamingo" onclick="setLinceToken('flamingo')">🦩 Flamenco</button>
+            </div>
+          </div>
+
+          <div class="fact-box">
+            <h4>
+              <span>🌿 Dato Curioso</span>
+              <button class="btn btn-sm" style="padding:3px 8px; font-size:0.75rem;" onclick="nextFact()">Otro ↻</button>
+            </h4>
+            <p id="side-fact-text"></p>
+          </div>
+
+          <div class="card" style="padding:14px;">
+            <h3 style="font-size:0.95rem; margin-bottom:6px;">🎯 Banco de 500 niveles/curso</h3>
+            <div style="font-size:0.82rem; color:var(--pine-dark); font-weight:700; margin-bottom:6px;" id="bank-progress-display">
+              Nivel #1 de 500 · Completados: 0
+            </div>
+            <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px;">
+              <input id="jump-level-input" type="number" min="1" max="500" placeholder="Nº 1-500" class="form-control" style="width:96px; padding:5px 8px; font-size:0.82rem;" />
+              <button class="btn btn-sm btn-soft" onclick="jumpToLevelNumber()">Ir</button>
+            </div>
+            <div style="font-size:0.78rem; color:var(--muted); word-break:break-all;">
+              Semilla: <strong id="seed-display" style="color:var(--pine-dark);"></strong>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    ProferPerdIA · DoñanaDoku &amp; Sudokus · Proyecto educativo abierto inspirado en Huelva y Doñana 🌿🦩
+  </footer>
+
+  <!-- VICTORY MODAL -->
+  <div class="modal-backdrop" id="modal-win">
+    <div class="modal" style="max-width:520px; text-align:center;">
+      <div class="modal-header" style="justify-content:center; border:none; padding-bottom:0;">
+        <h3 id="win-title">🎉 ¡Territorio de Doñana protegido!</h3>
+      </div>
+      <div class="stars-display" id="win-stars">⭐⭐⭐</div>
+      <p id="win-summary" style="font-size:1rem; margin:6px 0 14px; color:var(--ink);"></p>
+      <div class="fact-box" style="text-align:left; margin-bottom:16px;">
+        <h4>🌿 Dato Curioso de premio</h4>
+        <p id="win-fact"></p>
+      </div>
+      <div id="win-actions" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="closeModal('modal-win'); newRandomBoard();">🎲 Siguiente tablero</button>
+        <button class="btn btn-flamingo" onclick="shareActiveBoard()">🔗 Retar a un amigo</button>
+        <button class="btn" onclick="closeModal('modal-win')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FACT MODAL -->
+  <div class="modal-backdrop" id="modal-fact">
+    <div class="modal" style="max-width:540px;">
+      <div class="modal-header">
+        <h3>🌿 Sabías que... (Doñana &amp; Matemáticas)</h3>
+        <button class="close-btn" onclick="closeModal('modal-fact')">✕</button>
+      </div>
+      <p id="modal-fact-text" style="font-size:1.05rem; line-height:1.55; margin:10px 0 18px;"></p>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span id="fact-counter" style="font-size:0.82rem; color:var(--muted);">1 / 12</span>
+        <button class="btn btn-sunset" onclick="nextFact()">Siguiente dato ➡️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DUEL SETUP MODAL -->
+  <div class="modal-backdrop" id="modal-duel">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-header">
+        <h3>⚔️ Configurar Modo Duelo</h3>
+        <button class="close-btn" onclick="closeModal('modal-duel')">✕</button>
+      </div>
+      <p style="font-size:0.9rem; color:var(--muted); margin-top:0;">
+        Ambos jugadores resolverán <strong>exactamente el mismo tablero</strong> por turnos. ¡Gana quien consiga mejor tiempo!
+      </p>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
+        <input id="duel-p1" class="form-control" type="text" value="Jugador 1" placeholder="Nombre Jugador 1" />
+        <input id="duel-p2" class="form-control" type="text" value="Jugador 2" placeholder="Nombre Jugador 2" />
+      </div>
+      <button class="btn btn-marsh" style="width:100%;" onclick="launchDuel()">🚀 ¡Empezar Duelo!</button>
+    </div>
+  </div>
+
+  <!-- CLASSROOM LOG MODAL -->
+  <div class="modal-backdrop" id="modal-classroom">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📊 Registro de Aula y Evaluación</h3>
+        <button class="close-btn" onclick="closeModal('modal-classroom')">✕</button>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div id="classroom-stats" style="font-size:0.88rem; color:var(--pine-dark); font-weight:700;"></div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary" onclick="printClassroomLog()">🖨️ Imprimir / PDF</button>
+          <button class="btn btn-sm btn-marsh" onclick="sendClassroomLog()">✉️ Enviar</button>
+          <button class="btn btn-sm btn-soft" onclick="exportClassroomCSV()">⬇️ CSV</button>
+          <button class="btn btn-sm" onclick="clearClassroomLog()">🗑️ Limpiar</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Alumno/a</th>
+              <th>Clase</th>
+              <th>Modo y Nivel</th>
+              <th>Tiempo</th>
+              <th>Pistas</th>
+              <th>Desempeño</th>
+            </tr>
+          </thead>
+          <tbody id="classroom-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- CURRICULUM LOMLOE CCAA MODAL -->
+  <div class="modal-backdrop" id="modal-curriculum">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📚 Criterios de Evaluación LOMLOE por CCAA</h3>
+        <button class="close-btn" onclick="closeModal('modal-curriculum')">✕</button>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+        <select id="cur-ccaa" class="form-control" onchange="renderCurriculum()">
+          <option value="andalucia">Andalucía (Decreto 101/2023 · Huelva)</option>
+          <option value="madrid">Comunidad de Madrid (Decreto 61/2022)</option>
+          <option value="cataluna">Cataluña (Decret 175/2022)</option>
+          <option value="valencia">Comunitat Valenciana (Decret 106/2022)</option>
+          <option value="galicia">Galicia (Decreto 155/2022)</option>
+          <option value="euskadi">País Vasco (Decreto 77/2023)</option>
+          <option value="cyl">Castilla y León (Decreto 38/2022)</option>
+          <option value="canarias">Canarias (Decreto 211/2022)</option>
+          <option value="aragon">Aragón (Orden ECD/1112/2022)</option>
+        </select>
+        <select id="cur-cycle" class="form-control" onchange="renderCurriculum()">
+          <option value="infantil">Infantil 5 años (2º Ciclo)</option>
+          <option value="c1">1º Ciclo Primaria (1º-2º)</option>
+          <option value="c2">2º Ciclo Primaria (3º-4º)</option>
+          <option value="c3">3º Ciclo Primaria (5º-6º)</option>
+        </select>
+      </div>
+      <div id="curriculum-content"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <div id="print-report"></div>
+
+  <script>
+    /* =========================================================
+       1. DATA: LEVELS, FACTS, COLORS & LOMLOE CURRICULUM
+       ========================================================= */
+    const LEVELS = {
+      lince: [
+        { id: '4', label: '5 años · Infantil', sub: 'Tablero 4×4 (4 regiones)', size: 4 },
+        { id: '5', label: '1º - 2º Primaria', sub: 'Tablero 5×5 (5 regiones)', size: 5 },
+        { id: '6', label: '3º - 4º Primaria', sub: 'Tablero 6×6 (6 regiones)', size: 6 },
+        { id: '8', label: '5º - 6º Primaria', sub: 'Tablero 8×8 (8 regiones)', size: 8 },
+        { id: '10', label: 'Desafío Doñana', sub: 'Tablero 10×10 (10 regiones)', size: 10 }
+      ],
+      sudoku: [
+        { id: '4i', label: '5 años · Infantil', sub: '4×4 con iconos de Huelva', size: 4, icons: true, boxR: 2, boxC: 2 },
+        { id: '4n', label: '1º - 2º Primaria', sub: '4×4 con números 1-4', size: 4, icons: false, boxR: 2, boxC: 2 },
+        { id: '6',  label: '3º - 4º Primaria', sub: '6×6 (cajas 2×3)', size: 6, icons: false, boxR: 2, boxC: 3 },
+        { id: '9',  label: '5º - 6º Primaria', sub: '9×9 tradicional', size: 9, icons: false, boxR: 3, boxC: 3 }
+      ]
+    };
+
+    const HUELVA_ICONS = ['', '🦩', '🍓', '🐢', '🌲'];
+
+    // Pastel Doñana palette for up to 10 LinceDoku regions
+    const REGION_COLORS = [
+      '#FADADD', // Rosa flamenco
+      '#D6ECF5', // Azul marisma
+      '#F5E6CC', // Arena duna
+      '#D8F0DC', // Verde pinar
+      '#FBE4C4', // Ocre atardecer
+      '#E6DCF5', // Lavanda jara
+      '#FDE2D2', // Melocotón sol
+      '#D5F2EC', // Turquesa estero
+      '#F2EFC7', // Retama suave
+      '#E4E8D5'  // Olivo marisma
+    ];
+
+    const MAX_LEVELS_PER_COURSE = 500;
+
+    const FACTS = [
+      "🐾 El lince ibérico es el felino más amenazado de Europa, pero gracias a Doñana y Huelva su población se ha multiplicado por más de diez desde el año 2002.",
+      "🔢 Un Sudoku clásico de 9×9 tiene exactamente 6.670.903.752.021.072.936.960 tableros válidos posibles. ¡Más que granos de arena en una duna!",
+      "🦩 Los flamencos de las marismas de Doñana nacen de color gris y blanco; se vuelven rosas por los pigmentos naturales (carotenoides) de las algas y crustáceos que comen.",
+      "🧮 El número mínimo de pistas para que un Sudoku 9×9 tenga una única solución demostrada matemáticamente es 17.",
+      "🌲 Los pinares y cotos de Doñana albergan águilas imperiales, camaleones y ciervos, formando uno de los humedales más importantes de Europa.",
+      "🐾 Cada lince ibérico tiene un patrón único de manchas en su pelaje, igual que nuestras huellas dactilares o la semilla de cada tablero de LinceDoku.",
+      "🎼 La música de este juego usa la sucesión de Fibonacci (1, 1, 2, 3, 5, 8, 13...) aplicada a una escala pentatónica para favorecer la concentración.",
+      "🍓 Huelva produce más del 90% de los fresones de España, cultivados muy cerca del entorno natural de la provincia.",
+      "🧠 Resolver sudokus y puzles de regiones activa la memoria de trabajo y el razonamiento deductivo: descartar dónde NO puede ir una ficha es tan importante como saber dónde va.",
+      "🦩 Un flamenco puede dormir equilibrado sobre una sola pata sin cansarse gracias a un mecanismo natural de bloqueo en sus articulaciones.",
+      "📐 El nombre 'Sudoku' viene del japonés 'Sūji wa dokushin ni kagiru', que significa 'los números deben estar solos'.",
+      "🌊 Las marismas de Doñana cambian por completo cada estación: en invierno parecen un gran mar interior y en verano se secan formando grietas geométricas.",
+      "🐢 La tortuga mora de Doñana puede vivir más de 50 años y sus placas del caparazón forman teselados poligonales dignos de la geometría.",
+      "🏜️ Las dunas móviles de Doñana avanzan varios metros cada año empujadas por el viento del océano Atlántico.",
+      "♟️ El reto de colocar fichas sin que se toquen en filas, columnas ni diagonales está emparentado con el famoso problema matemático de las N-Reinas.",
+      "🦅 El águila imperial ibérica tiene una vista hasta 8 veces más aguda que la humana para detectar presas desde el cielo de Huelva.",
+      "🌸 La sucesión de Fibonacci aparece en las espirales de las piñas de los pinos piñoneros de Doñana.",
+      "🔢 En cada curso de esta app tienes 500 niveles únicos numerados (4.500 tableros en total) que nunca se repiten al avanzar."
+    ];
+
+    const CURRICULUM_DATA = {
+      normativa: {
+        andalucia: 'Decreto 101/2023 y Orden de 30 de mayo de 2023 (Andalucía · Enfoque DUA y patrimonio natural de Huelva/Doñana)',
+        madrid: 'Decreto 61/2022 de ordenación y currículo de Educación Primaria (Comunidad de Madrid)',
+        cataluna: 'Decret 175/2022 d’ordenació dels ensenyaments de l’educació bàsica (Catalunya)',
+        valencia: 'Decret 106/2022 d’ordenació i currículum d’Educació Primària (Comunitat Valenciana)',
+        galicia: 'Decreto 155/2022 de ordenación e currículo da educación primaria (Galicia)',
+        euskadi: 'Decreto 77/2023 de currículo de Educación Básica (País Vasco)',
+        cyl: 'Decreto 38/2022 de ordenación y currículo de Educación Primaria (Castilla y León)',
+        canarias: 'Decreto 211/2022 de ordenación y currículo de Educación Primaria (Canarias)',
+        aragon: 'Orden ECD/1112/2022 de currículo y evaluación en Primaria (Aragón)'
+      },
+      cycles: {
+        infantil: {
+          title: 'Educación Infantil · 5 años (2º Ciclo)',
+          ce: 'Área 2: Descubrimiento y Exploración del Entorno · CE 1 y CE 2',
+          criteria: [
+            '1.1. Establecer relaciones entre objetos e iconos (flamenco, fresón, tortuga, pino) atendiendo a atributos de color, forma y posición espacial.',
+            '2.2. Aplicar estrategias sencillas de ensayo-error y descarte lógico en tableros 4×4 manipulativos y digitales.'
+          ]
+        },
+        c1: {
+          title: '1º Ciclo de Primaria (1º y 2º)',
+          ce: 'Matemáticas · CE 1 (Resolución de problemas), CE 3 (Razonamiento) y CE 4 (Pensamiento computacional)',
+          criteria: [
+            '1.1. Comprender las reglas de un reto lógico sencillo (filas, columnas y vecindad) para planificar los pasos.',
+            '4.1. Describir y aplicar rutinas paso a paso (marcar X para descartar, colocar ficha) en tableros 4×4 y 5×5.'
+          ]
+        },
+        c2: {
+          title: '2º Ciclo de Primaria (3º y 4º)',
+          ce: 'Matemáticas · CE 2 (Verificación de soluciones), CE 3 (Conjeturas) y CE 4 (Pensamiento computacional)',
+          criteria: [
+            '2.1. Comprobar la validez de una solución revisando restricciones simultáneas (fila, columna, región y no adyacencia).',
+            '3.2. Formular deducciones lógicas encadenadas para resolver Sudokus 6×6 y LinceDoku 6×6 sin adivinar.'
+          ]
+        },
+        c3: {
+          title: '3º Ciclo de Primaria (5º y 6º)',
+          ce: 'Matemáticas · CE 2, CE 4 (Pensamiento computacional) y CE 7 (Autorregulación emocional)',
+          criteria: [
+            '4.2. Modelizar problemas complejos (Sudoku 9×9, LinceDoku 8×8 y 10×10) descomponiéndolos en subproblemas de eliminación.',
+            '7.1. Autorregular la frustración ante errores, usando la retroalimentación y el reto diario con perseverancia.'
+          ]
+        }
+      }
+    };
+
+    /* =========================================================
+       2. SEEDED PRNG (DETERMINISTIC FOR DAILY & SHAREABLE URLS)
+       ========================================================= */
+    function hashString(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function shuffleSeeded(arr, rng) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getTodaySeed() {
+      const d = new Date();
+      return `DONANA-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function randomSeedCode() {
+      return 'H' + Math.random().toString(36).substring(2, 8).toUpperCase();
+    }
+
+    /* =========================================================
+       3. APP STATE
+       ========================================================= */
+    const state = {
+      mode: 'lince',
+      levelId: '5',
+      levelNumber: 1,
+      seed: '',
+      isDaily: false,
+      linceToken: 'lynx', // 'lynx' | 'flamingo'
+      linceTool: 'cycle', // 'cycle' | 'token' | 'x'
+      timerSec: 0,
+      timerHandle: null,
+      hintsUsed: 0,
+      errorsCount: 0,
+      won: false,
+      factIdx: 0,
+      // LinceDoku data
+      size: 5,
+      regions: [],     // 2D array of region IDs (0..N-1)
+      solution: [],    // Lince: array of col per row; Sudoku: 2D array
+      linceGrid: [],   // 0=empty, 1=X, 2=token
+      // Sudoku data
+      sudokuInitial: [],
+      sudokuGrid: [],
+      selectedCell: null, // {r, c}
+      // Duel
+      duel: {
+        active: false,
+        p1: 'Jugador 1',
+        p2: 'Jugador 2',
+        turn: 1,
+        p1Time: null,
+        p1Hints: 0
+      }
+    };
+
+    /* =========================================================
+       4. WEB AUDIO API: FIBONACCI PENTATONIC MARIMBA + SFX
+       ========================================================= */
+    const audio = {
+      ctx: null,
+      playing: false,
+      timer: null,
+      step: 0,
+      fib: [1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144],
+      // C Major Pentatonic frequencies (warm range C4 to G5)
+      scale: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99],
+      delay: null,
+      master: null
+    };
+
+    function initAudio() {
+      if (audio.ctx) return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      audio.ctx = new AudioCtx();
+      audio.master = audio.ctx.createGain();
+      audio.master.gain.value = 0.28;
+
+      // Gentle warm delay/echo
+      audio.delay = audio.ctx.createDelay(1.0);
+      audio.delay.delayTime.value = 0.36;
+      const feedback = audio.ctx.createGain();
+      feedback.gain.value = 0.28;
+      const filter = audio.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 1400;
+
+      audio.delay.connect(filter);
+      filter.connect(feedback);
+      feedback.connect(audio.delay);
+      filter.connect(audio.master);
+      audio.master.connect(audio.ctx.destination);
+    }
+
+    function playWarmNote(freq, duration = 0.9, vol = 0.22, useDelay = true) {
+      if (!audio.ctx) initAudio();
+      if (!audio.ctx) return;
+      if (audio.ctx.state === 'suspended') audio.ctx.resume();
+
+      const now = audio.ctx.currentTime;
+      const osc = audio.ctx.createOscillator();
+      const gain = audio.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+
+      // Soft marimba/piano ADSR envelope
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(audio.master);
+      if (useDelay && audio.delay) gain.connect(audio.delay);
+
+      osc.start(now);
+      osc.stop(now + duration + 0.05);
+    }
+
+    function toggleMusic() {
+      initAudio();
+      const btn = document.getElementById('btn-music');
+      if (audio.playing) {
+        audio.playing = false;
+        clearInterval(audio.timer);
+        btn.textContent = '🎵 Música: OFF';
+        btn.classList.remove('btn-music-on');
+      } else {
+        audio.playing = true;
+        btn.textContent = '🎵 Música: ON';
+        btn.classList.add('btn-music-on');
+        playFibonacciStep();
+        audio.timer = setInterval(playFibonacciStep, 1150);
+      }
+    }
+
+    function playFibonacciStep() {
+      if (!audio.playing) return;
+      const fVal = audio.fib[audio.step % audio.fib.length];
+      const noteIdx = (fVal + audio.step) % audio.scale.length;
+      const freq = audio.scale[noteIdx];
+      playWarmNote(freq, 1.3, 0.16, true);
+      // Soft bass harmonic every 4 steps
+      if (audio.step % 4 === 0) {
+        const bass = audio.step % 8 === 0 ? 130.81 : 196.00; // C3 or G3
+        playWarmNote(bass, 2.2, 0.10, false);
+      }
+      audio.step++;
+    }
+
+    function sfxToken() { playWarmNote(523.25, 0.25, 0.18, false); }
+    function sfxX() { playWarmNote(329.63, 0.12, 0.09, false); }
+    function sfxHint() {
+      playWarmNote(440, 0.25, 0.15, true);
+      setTimeout(() => playWarmNote(659.25, 0.35, 0.16, true), 110);
+    }
+    function sfxError() { playWarmNote(220, 0.22, 0.12, false); }
+    function sfxWin() {
+      [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+        setTimeout(() => playWarmNote(f, 0.9, 0.2, true), i * 130);
+      });
+    }
+
+    /* =========================================================
+       5. LINCEDOKU GENERATOR (STAR BATTLE / COLORED REGIONS)
+       ========================================================= */
+    function generateLincePlacement(n, rng) {
+      const cols = Array(n).fill(-1);
+      const usedCol = Array(n).fill(false);
+
+      function backtrack(row) {
+        if (row === n) return true;
+        const candidates = shuffleSeeded([...Array(n).keys()], rng);
+        for (const c of candidates) {
+          if (usedCol[c]) continue;
+          if (row > 0 && Math.abs(cols[row - 1] - c) <= 1) continue;
+          cols[row] = c;
+          usedCol[c] = true;
+          if (backtrack(row + 1)) return true;
+          usedCol[c] = false;
+          cols[row] = -1;
+        }
+        return false;
+      }
+      backtrack(0);
+      return cols;
+    }
+
+    function generateLinceBoard(n, seedStr) {
+      const rng = mulberry32(hashString(`lince-${n}-${seedStr}`));
+      const solCols = generateLincePlacement(n, rng);
+      const regions = Array.from({ length: n }, () => Array(n).fill(-1));
+      const frontiers = [];
+
+      // Seed each region at its lynx position
+      for (let r = 0; r < n; r++) {
+        const c = solCols[r];
+        regions[r][c] = r;
+        frontiers.push([{ r, c }]);
+      }
+
+      const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+      let remaining = n * n - n;
+
+      // Grow contiguous irregular regions
+      while (remaining > 0) {
+        const order = shuffleSeeded([...Array(n).keys()], rng);
+        let progressed = false;
+        for (const regId of order) {
+          const cells = frontiers[regId];
+          // Collect all unassigned neighbors of this region
+          const neighbors = [];
+          for (const cell of cells) {
+            for (const [dr, dc] of dirs) {
+              const nr = cell.r + dr, nc = cell.c + dc;
+              if (nr >= 0 && nr < n && nc >= 0 && nc < n && regions[nr][nc] === -1) {
+                neighbors.push({ r: nr, c: nc });
+              }
+            }
+          }
+          if (neighbors.length > 0) {
+            const pick = neighbors[Math.floor(rng() * neighbors.length)];
+            regions[pick.r][pick.c] = regId;
+            cells.push(pick);
+            remaining--;
+            progressed = true;
+            if (remaining === 0) break;
+          }
+        }
+        if (!progressed) break;
+      }
+
+      return { regions, solution: solCols };
+    }
+
+    /* =========================================================
+       6. SUDOKU GENERATOR (4x4, 6x6, 9x9 SEEDED)
+       ========================================================= */
+    function generateSudokuBoard(levelCfg, seedStr) {
+      const { size: n, boxR, boxC } = levelCfg;
+      const rng = mulberry32(hashString(`sudoku-${levelCfg.id}-${seedStr}`));
+      const grid = Array.from({ length: n }, () => Array(n).fill(0));
+
+      function isSafe(r, c, val) {
+        for (let i = 0; i < n; i++) {
+          if (grid[r][i] === val || grid[i][c] === val) return false;
+        }
+        const br = Math.floor(r / boxR) * boxR;
+        const bc = Math.floor(c / boxC) * boxC;
+        for (let dr = 0; dr < boxR; dr++) {
+          for (let dc = 0; dc < boxC; dc++) {
+            if (grid[br + dr][bc + dc] === val) return false;
+          }
+        }
+        return true;
+      }
+
+      function fill(pos) {
+        if (pos === n * n) return true;
+        const r = Math.floor(pos / n), c = pos % n;
+        const nums = shuffleSeeded(Array.from({ length: n }, (_, i) => i + 1), rng);
+        for (const num of nums) {
+          if (isSafe(r, c, num)) {
+            grid[r][c] = num;
+            if (fill(pos + 1)) return true;
+            grid[r][c] = 0;
+          }
+        }
+        return false;
+      }
+      fill(0);
+
+      const solution = grid.map(row => row.slice());
+      const puzzle = grid.map(row => row.slice());
+
+      // Clues to remove according to age/level
+      const removeRatio = n === 4 ? (levelCfg.icons ? 0.45 : 0.52) : (n === 6 ? 0.52 : 0.54);
+      const toRemove = Math.floor(n * n * removeRatio);
+      const positions = shuffleSeeded([...Array(n * n).keys()], rng);
+
+      for (let i = 0; i < toRemove; i++) {
+        const pos = positions[i];
+        puzzle[Math.floor(pos / n)][pos % n] = 0;
+      }
+
+      return { puzzle, solution };
+    }
+
+    /* =========================================================
+       7. UI NAVIGATION & SETUP
+       ========================================================= */
+    function showView(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + name).classList.add('active');
+      if (name === 'home') stopTimer();
+    }
+
+    function selectMode(mode) {
+      state.mode = mode;
+      document.getElementById('mode-lince').classList.toggle('selected', mode === 'lince');
+      document.getElementById('mode-sudoku').classList.toggle('selected', mode === 'sudoku');
+      state.levelId = LEVELS[mode][1].id;
+      renderLevels();
+    }
+
+    function getCompletedSet(mode, levelId) {
+      try {
+        return new Set(JSON.parse(localStorage.getItem(`donanadoku_done_${mode}_${levelId}`) || '[]'));
+      } catch { return new Set(); }
+    }
+
+    function markLevelCompleted(mode, levelId, num) {
+      if (!num) return;
+      const set = getCompletedSet(mode, levelId);
+      set.add(num);
+      localStorage.setItem(`donanadoku_done_${mode}_${levelId}`, JSON.stringify([...set]));
+    }
+
+    function getNextUncompletedLevel(mode, levelId) {
+      const done = getCompletedSet(mode, levelId);
+      for (let i = 1; i <= MAX_LEVELS_PER_COURSE; i++) {
+        if (!done.has(i)) return i;
+      }
+      return 1;
+    }
+
+    function renderLevels() {
+      const container = document.getElementById('level-list');
+      container.innerHTML = '';
+      LEVELS[state.mode].forEach(lv => {
+        const doneCount = getCompletedSet(state.mode, lv.id).size;
+        const btn = document.createElement('button');
+        btn.className = 'level-btn' + (lv.id === state.levelId ? ' selected' : '');
+        btn.innerHTML = `<strong>${lv.label}</strong><span>${lv.sub} · ${doneCount}/${MAX_LEVELS_PER_COURSE}</span>`;
+        btn.onclick = () => {
+          state.levelId = lv.id;
+          renderLevels();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function getLevelConfig() {
+      return LEVELS[state.mode].find(l => l.id === state.levelId) || LEVELS[state.mode][0];
+    }
+
+    /* =========================================================
+       8. START & RENDER GAME
+       ========================================================= */
+    function startGame({ daily = false, seed = null, duel = false, levelNum = null } = {}) {
+      state.isDaily = daily;
+      if (seed) {
+        state.seed = seed;
+        const m = /^N(\d+)$/.exec(seed);
+        state.levelNumber = m ? Number(m[1]) : null;
+      } else if (daily) {
+        state.seed = getTodaySeed();
+        state.levelNumber = null;
+      } else {
+        const num = levelNum || getNextUncompletedLevel(state.mode, state.levelId);
+        state.levelNumber = Math.max(1, Math.min(MAX_LEVELS_PER_COURSE, num));
+        state.seed = `N${state.levelNumber}`;
+      }
+      state.hintsUsed = 0;
+      state.errorsCount = 0;
+      state.won = false;
+      state.selectedCell = null;
+
+      if (!duel) {
+        state.duel.active = false;
+        document.getElementById('duel-banner').classList.remove('active');
+      }
+
+      const cfg = getLevelConfig();
+      state.size = cfg.size;
+
+      const doneCount = getCompletedSet(state.mode, state.levelId).size;
+      document.getElementById('pill-mode').textContent =
+        (state.mode === 'lince' ? '🐾 LinceDoku ' : '🔢 Sudoku ') + cfg.label +
+        (daily ? ' · Diario' : (state.levelNumber ? ` · #${state.levelNumber}` : ''));
+      document.getElementById('seed-display').textContent = state.seed;
+      document.getElementById('bank-progress-display').textContent =
+        state.levelNumber
+          ? `Nivel #${state.levelNumber} de ${MAX_LEVELS_PER_COURSE} · Completados: ${doneCount}`
+          : `Reto especial · Completados en curso: ${doneCount}/${MAX_LEVELS_PER_COURSE}`;
+      document.getElementById('hints-display').textContent = '0';
+      document.getElementById('token-card').style.display = state.mode === 'lince' ? 'block' : 'none';
+      updateBestDisplay();
+      nextFact(false);
+
+      if (state.mode === 'lince') {
+        const { regions, solution } = generateLinceBoard(cfg.size, state.seed);
+        state.regions = regions;
+        state.solution = solution;
+        state.linceGrid = Array.from({ length: cfg.size }, () => Array(cfg.size).fill(0));
+        document.getElementById('rules-strip').textContent =
+          'Reglas: 1 guardián por fila, columna y color. ¡No pueden tocarse ni en diagonal!';
+      } else {
+        const { puzzle, solution } = generateSudokuBoard(cfg, state.seed);
+        state.sudokuInitial = puzzle.map(r => r.slice());
+        state.sudokuGrid = puzzle.map(r => r.slice());
+        state.solution = solution;
+        document.getElementById('rules-strip').textContent = cfg.icons
+          ? 'Reglas: Coloca 🦩, 🍓, 🐢 y 🌲 sin repetir en fila, columna ni caja.'
+          : `Reglas: Rellena del 1 al ${cfg.size} sin repetir en fila, columna ni caja.`;
+      }
+
+      showView('game');
+      renderBoard();
+      renderControls();
+      startTimer();
+    }
+
+    function resetBoard() {
+      state.won = false;
+      state.selectedCell = null;
+      if (state.mode === 'lince') {
+        state.linceGrid = Array.from({ length: state.size }, () => Array(state.size).fill(0));
+      } else {
+        state.sudokuGrid = state.sudokuInitial.map(r => r.slice());
+      }
+      renderBoard();
+      setFeedback('', false);
+    }
+
+    function newRandomBoard() {
+      const nextNum = state.levelNumber ? ((state.levelNumber % MAX_LEVELS_PER_COURSE) + 1) : getNextUncompletedLevel(state.mode, state.levelId);
+      startGame({ daily: false, duel: false, levelNum: nextNum });
+    }
+
+    function jumpToLevelNumber() {
+      const inp = document.getElementById('jump-level-input');
+      const val = parseInt(inp.value, 10);
+      if (isNaN(val) || val < 1 || val > MAX_LEVELS_PER_COURSE) {
+        return showToast(`Introduce un número entre 1 y ${MAX_LEVELS_PER_COURSE}`);
+      }
+      startGame({ daily: false, duel: false, levelNum: val });
+    }
+
+    function renderBoard() {
+      const boardEl = document.getElementById('board');
+      const n = state.size;
+      boardEl.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+      boardEl.innerHTML = '';
+
+      const fontSize = n <= 4 ? '1.8rem' : n <= 6 ? '1.35rem' : n <= 8 ? '1.1rem' : '0.92rem';
+
+      if (state.mode === 'lince') {
+        const conflicts = validateLince();
+        const emoji = state.linceToken === 'lynx' ? '🐱' : '🦩';
+
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            cell.style.backgroundColor = REGION_COLORS[state.regions[r][c] % REGION_COLORS.length];
+            cell.style.fontSize = fontSize;
+
+            // Thick borders between different regions
+            if (r === 0 || state.regions[r - 1][c] !== state.regions[r][c]) cell.classList.add('reg-top');
+            if (r === n - 1 || state.regions[r + 1][c] !== state.regions[r][c]) cell.classList.add('reg-bottom');
+            if (c === 0 || state.regions[r][c - 1] !== state.regions[r][c]) cell.classList.add('reg-left');
+            if (c === n - 1 || state.regions[r][c + 1] !== state.regions[r][c]) cell.classList.add('reg-right');
+
+            const val = state.linceGrid[r][c];
+            if (val === 1) {
+              cell.innerHTML = `<span class="x-mark">✕</span>`;
+            } else if (val === 2) {
+              cell.innerHTML = `<span class="token-mark">${emoji}</span>`;
+            }
+
+            if (conflicts.cells.has(`${r},${c}`)) cell.classList.add('conflict');
+
+            cell.onclick = () => handleLinceClick(r, c);
+            boardEl.appendChild(cell);
+          }
+        }
+
+        if (conflicts.message) {
+          setFeedback('⚠️ ' + conflicts.message, false);
+        } else if (conflicts.count === n && !state.won) {
+          setFeedback('✨ ¡Perfecto! Has completado el tablero.', true);
+          handleVictory();
+        } else {
+          setFeedback(`Colocados: ${conflicts.count} / ${n}`, true);
+        }
+      } else {
+        // Sudoku
+        const cfg = getLevelConfig();
+        const conflicts = validateSudoku();
+        const sel = state.selectedCell;
+        const selVal = sel ? state.sudokuGrid[sel.r][sel.c] : 0;
+
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            cell.style.fontSize = fontSize;
+
+            const isFixed = state.sudokuInitial[r][c] !== 0;
+            const val = state.sudokuGrid[r][c];
+            cell.classList.add(isFixed ? 'sudoku-fixed' : 'sudoku-user');
+
+            if ((c + 1) % cfg.boxC === 0 && c < n - 1) cell.classList.add('box-right');
+            if ((r + 1) % cfg.boxR === 0 && r < n - 1) cell.classList.add('box-bottom');
+
+            if (sel) {
+              const sameBox = Math.floor(r / cfg.boxR) === Math.floor(sel.r / cfg.boxR) &&
+                              Math.floor(c / cfg.boxC) === Math.floor(sel.c / cfg.boxC);
+              if (r === sel.r && c === sel.c) cell.classList.add('sudoku-selected');
+              else if (r === sel.r || c === sel.c || sameBox) cell.classList.add('sudoku-related');
+              if (selVal !== 0 && val === selVal && !(r === sel.r && c === sel.c)) {
+                cell.classList.add('sudoku-same');
+              }
+            }
+
+            if (conflicts.cells.has(`${r},${c}`)) cell.classList.add('conflict');
+
+            if (val !== 0) {
+              cell.textContent = cfg.icons ? HUELVA_ICONS[val] : String(val);
+            }
+
+            cell.onclick = () => {
+              state.selectedCell = { r, c };
+              renderBoard();
+            };
+            boardEl.appendChild(cell);
+          }
+        }
+
+        if (conflicts.message) {
+          setFeedback('⚠️ ' + conflicts.message, false);
+        } else if (conflicts.filled === n * n && !state.won) {
+          setFeedback('✨ ¡Sudoku completado!', true);
+          handleVictory();
+        } else {
+          setFeedback(`Casillas completadas: ${conflicts.filled} / ${n * n}`, true);
+        }
+      }
+    }
+
+    function renderControls() {
+      const box = document.getElementById('board-controls');
+      box.innerHTML = '';
+
+      if (state.mode === 'lince') {
+        const emoji = state.linceToken === 'lynx' ? '🐱' : '🦩';
+        box.innerHTML = `
+          <div class="lince-tool-bar">
+            <button class="tool-btn ${state.linceTool === 'cycle' ? 'active' : ''}" onclick="setLinceTool('cycle')">👆 Rápido (X → ${emoji})</button>
+            <button class="tool-btn ${state.linceTool === 'token' ? 'active' : ''}" onclick="setLinceTool('token')">${emoji} Poner Ficha</button>
+            <button class="tool-btn ${state.linceTool === 'x' ? 'active' : ''}" onclick="setLinceTool('x')">✕ Poner X</button>
+          </div>
+        `;
+      } else {
+        const cfg = getLevelConfig();
+        const keypad = document.createElement('div');
+        keypad.className = 'keypad';
+        for (let v = 1; v <= cfg.size; v++) {
+          const btn = document.createElement('button');
+          btn.className = 'key-btn';
+          btn.textContent = cfg.icons ? HUELVA_ICONS[v] : String(v);
+          btn.onclick = () => inputSudokuValue(v);
+          keypad.appendChild(btn);
+        }
+        const del = document.createElement('button');
+        del.className = 'key-btn erase';
+        del.textContent = '⌫';
+        del.title = 'Borrar casilla';
+        del.onclick = () => inputSudokuValue(0);
+        keypad.appendChild(del);
+        box.appendChild(keypad);
+      }
+    }
+
+    function setLinceTool(tool) {
+      state.linceTool = tool;
+      renderControls();
+    }
+
+    function setLinceToken(tok) {
+      state.linceToken = tok;
+      document.getElementById('tok-lynx').classList.toggle('active', tok === 'lynx');
+      document.getElementById('tok-flamingo').classList.toggle('active', tok === 'flamingo');
+      renderBoard();
+      renderControls();
+    }
+
+    function handleLinceClick(r, c) {
+      if (state.won) return;
+      const cur = state.linceGrid[r][c];
+      let next = 0;
+      if (state.linceTool === 'cycle') {
+        next = (cur + 1) % 3;
+      } else if (state.linceTool === 'token') {
+        next = cur === 2 ? 0 : 2;
+      } else {
+        next = cur === 1 ? 0 : 1;
+      }
+      state.linceGrid[r][c] = next;
+      if (next === 2) sfxToken();
+      else if (next === 1) sfxX();
+
+      const prevConflicts = validateLince().cells.size;
+      if (prevConflicts > 0 && next === 2) {
+        state.errorsCount++;
+        sfxError();
+      }
+      renderBoard();
+    }
+
+    function inputSudokuValue(val) {
+      if (state.won || !state.selectedCell) return;
+      const { r, c } = state.selectedCell;
+      if (state.sudokuInitial[r][c] !== 0) return;
+      state.sudokuGrid[r][c] = val;
+      if (val !== 0) sfxToken();
+      else sfxX();
+
+      if (val !== 0 && validateSudoku().cells.has(`${r},${c}`)) {
+        state.errorsCount++;
+        sfxError();
+      }
+      renderBoard();
+    }
+
+    /* =========================================================
+       9. REAL-TIME VALIDATION
+       ========================================================= */
+    function validateLince() {
+      const n = state.size;
+      const tokens = [];
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (state.linceGrid[r][c] === 2) tokens.push({ r, c, reg: state.regions[r][c] });
+        }
+      }
+
+      const conflictCells = new Set();
+      let message = '';
+
+      for (let i = 0; i < tokens.length; i++) {
+        for (let j = i + 1; j < tokens.length; j++) {
+          const a = tokens[i], b = tokens[j];
+          if (a.r === b.r) {
+            conflictCells.add(`${a.r},${a.c}`); conflictCells.add(`${b.r},${b.c}`);
+            message = 'Dos guardianes coinciden en la misma fila.';
+          } else if (a.c === b.c) {
+            conflictCells.add(`${a.r},${a.c}`); conflictCells.add(`${b.r},${b.c}`);
+            message = 'Dos guardianes coinciden en la misma columna.';
+          } else if (a.reg === b.reg) {
+            conflictCells.add(`${a.r},${a.c}`); conflictCells.add(`${b.r},${b.c}`);
+            message = 'Ya hay un guardián en esa región de color.';
+          } else if (Math.abs(a.r - b.r) <= 1 && Math.abs(a.c - b.c) <= 1) {
+            conflictCells.add(`${a.r},${a.c}`); conflictCells.add(`${b.r},${b.c}`);
+            message = '¡Uy! Dos guardianes no pueden tocarse en diagonal.';
+          }
+        }
+      }
+
+      return { cells: conflictCells, message, count: tokens.length };
+    }
+
+    function validateSudoku() {
+      const n = state.size;
+      const cfg = getLevelConfig();
+      const conflictCells = new Set();
+      let filled = 0;
+      let message = '';
+
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          const v = state.sudokuGrid[r][c];
+          if (v === 0) continue;
+          filled++;
+          for (let i = 0; i < n; i++) {
+            if (i !== c && state.sudokuGrid[r][i] === v) {
+              conflictCells.add(`${r},${c}`); conflictCells.add(`${r},${i}`);
+              message = 'Número o icono repetido en la misma fila.';
+            }
+            if (i !== r && state.sudokuGrid[i][c] === v) {
+              conflictCells.add(`${r},${c}`); conflictCells.add(`${i},${c}`);
+              message = 'Número o icono repetido en la misma columna.';
+            }
+          }
+          const br = Math.floor(r / cfg.boxR) * cfg.boxR;
+          const bc = Math.floor(c / cfg.boxC) * cfg.boxC;
+          for (let dr = 0; dr < cfg.boxR; dr++) {
+            for (let dc = 0; dc < cfg.boxC; dc++) {
+              const rr = br + dr, cc = bc + dc;
+              if ((rr !== r || cc !== c) && state.sudokuGrid[rr][cc] === v) {
+                conflictCells.add(`${r},${c}`); conflictCells.add(`${rr},${cc}`);
+                message = 'Número o icono repetido en la misma caja.';
+              }
+            }
+          }
+        }
+      }
+      return { cells: conflictCells, filled, message };
+    }
+
+    function setFeedback(text, ok) {
+      const el = document.getElementById('feedback-toast');
+      el.textContent = text;
+      el.classList.toggle('ok', ok);
+    }
+
+    /* =========================================================
+       10. HINTS, TIMER & VICTORY + CLASSROOM LOG
+       ========================================================= */
+    function giveHint() {
+      if (state.won) return;
+      const n = state.size;
+      let placed = false;
+
+      if (state.mode === 'lince') {
+        for (let r = 0; r < n; r++) {
+          const solC = state.solution[r];
+          if (state.linceGrid[r][solC] !== 2) {
+            // Clear any wrong token in same row
+            for (let c = 0; c < n; c++) {
+              if (state.linceGrid[r][c] === 2) state.linceGrid[r][c] = 0;
+            }
+            state.linceGrid[r][solC] = 2;
+            placed = true;
+            break;
+          }
+        }
+      } else {
+        // Prefer selected cell if empty or wrong, otherwise first empty/wrong
+        let target = null;
+        if (state.selectedCell) {
+          const { r, c } = state.selectedCell;
+          if (state.sudokuGrid[r][c] !== state.solution[r][c]) target = { r, c };
+        }
+        if (!target) {
+          for (let r = 0; r < n && !target; r++) {
+            for (let c = 0; c < n && !target; c++) {
+              if (state.sudokuGrid[r][c] !== state.solution[r][c]) target = { r, c };
+            }
+          }
+        }
+        if (target) {
+          state.sudokuGrid[target.r][target.c] = state.solution[target.r][target.c];
+          state.selectedCell = target;
+          placed = true;
+        }
+      }
+
+      if (placed) {
+        state.hintsUsed++;
+        document.getElementById('hints-display').textContent = state.hintsUsed;
+        sfxHint();
+        renderBoard();
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.timerSec = 0;
+      document.getElementById('timer-display').textContent = '00:00';
+      state.timerHandle = setInterval(() => {
+        state.timerSec++;
+        document.getElementById('timer-display').textContent = formatTime(state.timerSec);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerHandle) clearInterval(state.timerHandle);
+      state.timerHandle = null;
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function getBestKey() {
+      return `donanadoku_best_${state.mode}_${state.levelId}`;
+    }
+
+    function updateBestDisplay() {
+      const best = localStorage.getItem(getBestKey());
+      document.getElementById('pill-best').textContent = best ? `🏆 Mejor: ${formatTime(Number(best))}` : '🏆 Mejor: --';
+    }
+
+    function handleVictory() {
+      state.won = true;
+      stopTimer();
+      sfxWin();
+      launchConfetti();
+
+      const stars = state.hintsUsed === 0 && state.errorsCount <= 2 ? 3 : (state.hintsUsed <= 2 ? 2 : 1);
+      const bestPrev = localStorage.getItem(getBestKey());
+      const isRecord = !bestPrev || state.timerSec < Number(bestPrev);
+      if (isRecord) localStorage.setItem(getBestKey(), String(state.timerSec));
+      updateBestDisplay();
+
+      // Mark level completed in the 500-level bank & save to Classroom Log
+      if (state.levelNumber) {
+        markLevelCompleted(state.mode, state.levelId, state.levelNumber);
+        renderLevels();
+      }
+      saveClassroomRecord(stars);
+
+      // Duel mode handling
+      if (state.duel.active) {
+        if (state.duel.turn === 1) {
+          state.duel.p1Time = state.timerSec;
+          state.duel.p1Hints = state.hintsUsed;
+          document.getElementById('win-title').textContent = `⚔️ ¡${state.duel.p1} ha terminado!`;
+          document.getElementById('win-stars').textContent = '⭐'.repeat(stars);
+          document.getElementById('win-summary').innerHTML =
+            `Tiempo: <strong>${formatTime(state.timerSec)}</strong> · Pistas: <strong>${state.hintsUsed}</strong>.<br>Ahora le toca a <strong>${state.duel.p2}</strong> en el mismo tablero.`;
+          document.getElementById('win-fact').textContent = FACTS[state.factIdx % FACTS.length];
+          document.getElementById('win-actions').innerHTML = `
+            <button class="btn btn-marsh" onclick="startDuelTurn2()">▶️ Turno de ${state.duel.p2}</button>
+          `;
+          openModal('modal-win');
+          return;
+        } else {
+          const t1 = state.duel.p1Time, t2 = state.timerSec;
+          let winnerTxt = t1 < t2 ? `🏆 ¡Gana ${state.duel.p1}!` : (t2 < t1 ? `🏆 ¡Gana ${state.duel.p2}!` : '🤝 ¡Empate exacto!');
+          document.getElementById('win-title').textContent = winnerTxt;
+          document.getElementById('win-stars').textContent = '🏆⚔️🏆';
+          document.getElementById('win-summary').innerHTML =
+            `<strong>${state.duel.p1}:</strong> ${formatTime(t1)} (${state.duel.p1Hints} pistas)<br>` +
+            `<strong>${state.duel.p2}:</strong> ${formatTime(t2)} (${state.hintsUsed} pistas)`;
+          document.getElementById('win-fact').textContent = FACTS[(state.factIdx + 1) % FACTS.length];
+          document.getElementById('win-actions').innerHTML = `
+            <button class="btn btn-primary" onclick="closeModal('modal-win'); openDuelSetup();">⚔️ Nuevo Duelo</button>
+            <button class="btn" onclick="closeModal('modal-win'); showView('home');">Inicio</button>
+          `;
+          state.duel.active = false;
+          openModal('modal-win');
+          return;
+        }
+      }
+
+      document.getElementById('win-title').textContent = isRecord ? '🏆 ¡Nuevo Récord en Doñana!' : '🎉 ¡Reto Completado!';
+      document.getElementById('win-stars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+      document.getElementById('win-summary').innerHTML =
+        `Tiempo: <strong>${formatTime(state.timerSec)}</strong> · Pistas usadas: <strong>${state.hintsUsed}</strong>`;
+      document.getElementById('win-fact').textContent = FACTS[(state.factIdx + 1) % FACTS.length];
+      document.getElementById('win-actions').innerHTML = `
+        <button class="btn btn-primary" onclick="closeModal('modal-win'); newRandomBoard();">🎲 Nuevo tablero</button>
+        <button class="btn btn-flamingo" onclick="shareActiveBoard()">🔗 Retar online</button>
+        <button class="btn" onclick="closeModal('modal-win')">Cerrar</button>
+      `;
+      openModal('modal-win');
+    }
+
+    /* =========================================================
+       11. DUEL MODE
+       ========================================================= */
+    function openDuelSetup() {
+      openModal('modal-duel');
+    }
+
+    function launchDuel() {
+      state.duel.active = true;
+      state.duel.p1 = document.getElementById('duel-p1').value.trim() || 'Jugador 1';
+      state.duel.p2 = document.getElementById('duel-p2').value.trim() || 'Jugador 2';
+      state.duel.turn = 1;
+      state.duel.p1Time = null;
+      closeModal('modal-duel');
+
+      const duelSeed = randomSeedCode();
+      document.getElementById('duel-banner').classList.add('active');
+      document.getElementById('duel-turn-label').textContent = `⚔️ Duelo · Turno de ${state.duel.p1}`;
+      document.getElementById('duel-score-pill').textContent = `${state.duel.p1}: -- | ${state.duel.p2}: --`;
+      startGame({ daily: false, seed: duelSeed, duel: true });
+    }
+
+    function startDuelTurn2() {
+      closeModal('modal-win');
+      state.duel.turn = 2;
+      document.getElementById('duel-turn-label').textContent = `⚔️ Duelo · Turno de ${state.duel.p2}`;
+      document.getElementById('duel-score-pill').textContent =
+        `${state.duel.p1}: ${formatTime(state.duel.p1Time)} | ${state.duel.p2}: Jugando...`;
+      startGame({ daily: false, seed: state.seed, duel: true });
+    }
+
+    /* =========================================================
+       12. SHAREABLE URL (?modo=...&nivel=...&seed=...)
+       ========================================================= */
+    function copyChallengeUrl(mode, levelId, seed) {
+      const base = window.location.origin === 'null' ? window.location.href.split('?')[0] : (window.location.origin + window.location.pathname);
+      const url = `${base}?modo=${encodeURIComponent(mode)}&nivel=${encodeURIComponent(levelId)}&seed=${encodeURIComponent(seed)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => showToast('🔗 Enlace del reto copiado al portapapeles'));
+      } else {
+        prompt('Copia este enlace para compartir el reto:', url);
+      }
+    }
+
+    function shareCurrentConfig() {
+      copyChallengeUrl(state.mode, state.levelId, randomSeedCode());
+    }
+
+    function shareActiveBoard() {
+      copyChallengeUrl(state.mode, state.levelId, state.seed);
+    }
+
+    function checkUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const modo = params.get('modo');
+      const nivel = params.get('nivel');
+      const seed = params.get('seed');
+      if (modo && LEVELS[modo]) {
+        selectMode(modo);
+        if (nivel && LEVELS[modo].some(l => l.id === nivel)) {
+          state.levelId = nivel;
+          renderLevels();
+        }
+        if (seed) {
+          startGame({ daily: false, seed });
+        }
+      }
+    }
+
+    /* =========================================================
+       13. CLASSROOM LOG & LOMLOE CURRICULUM
+       ========================================================= */
+    function getClassroomLog() {
+      try { return JSON.parse(localStorage.getItem('donanadoku_classroom_log') || '[]'); }
+      catch { return []; }
+    }
+
+    function saveClassroomRecord(stars) {
+      const log = getClassroomLog();
+      const student = document.getElementById('input-student').value.trim() || 'Anónimo';
+      const group = document.getElementById('input-group').value.trim() || '-';
+      const cfg = getLevelConfig();
+      const nivelDesempeno = stars === 3 ? 'Excelente' : (stars === 2 ? 'Adquirido' : 'En proceso');
+      log.unshift({
+        date: new Date().toLocaleDateString('es-ES'),
+        student,
+        group,
+        activity: `${state.mode === 'lince' ? 'LinceDoku' : 'Sudoku'} ${cfg.label}`,
+        time: formatTime(state.timerSec),
+        hints: state.hintsUsed,
+        level: nivelDesempeno
+      });
+      localStorage.setItem('donanadoku_classroom_log', JSON.stringify(log.slice(0, 200)));
+    }
+
+    function renderClassroomLog() {
+      const log = getClassroomLog();
+      const tbody = document.getElementById('classroom-tbody');
+      document.getElementById('classroom-stats').textContent = `Total partidas registradas: ${log.length}`;
+      if (log.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted);">Aún no hay partidas registradas. ¡Completa un tablero!</td></tr>';
+        return;
+      }
+      tbody.innerHTML = log.map(r => `
+        <tr>
+          <td>${r.date}</td>
+          <td><strong>${escapeHtml(r.student)}</strong></td>
+          <td>${escapeHtml(r.group)}</td>
+          <td>${escapeHtml(r.activity)}</td>
+          <td>${r.time}</td>
+          <td>${r.hints}</td>
+          <td><span class="badge">${r.level}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function printClassroomLog() {
+      const log = getClassroomLog();
+      const ccaaSelect = document.getElementById('select-ccaa-quick');
+      const ccaaName = ccaaSelect.options[ccaaSelect.selectedIndex].text;
+      const report = document.getElementById('print-report');
+      report.innerHTML = `
+        <h2>ProferPerdIA · DoñanaDoku &amp; Sudokus — Informe de Registro de Aula</h2>
+        <p style="margin:4px 0; font-size:13px;">
+          Fecha de emisión: <strong>${new Date().toLocaleDateString('es-ES')}</strong> ·
+          Comunidad Autónoma: <strong>${escapeHtml(ccaaName)}</strong> ·
+          Total partidas: <strong>${log.length}</strong>
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th><th>Alumno/a</th><th>Clase</th><th>Actividad</th><th>Tiempo</th><th>Pistas</th><th>Desempeño LOMLOE</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${log.length ? log.map(r => `
+              <tr>
+                <td>${r.date}</td><td>${escapeHtml(r.student)}</td><td>${escapeHtml(r.group)}</td>
+                <td>${escapeHtml(r.activity)}</td><td>${r.time}</td><td>${r.hints}</td><td>${r.level}</td>
+              </tr>`).join('') : '<tr><td colspan="7">Sin registros todavía.</td></tr>'}
+          </tbody>
+        </table>
+      `;
+      window.print();
+    }
+
+    function sendClassroomLog() {
+      const log = getClassroomLog();
+      if (!log.length) return showToast('No hay registros para enviar');
+      const lines = log.slice(0, 30).map(r =>
+        `- ${r.date} | ${r.student} (${r.group}) | ${r.activity} | ${r.time} | Pistas: ${r.hints} | ${r.level}`
+      ).join('\n');
+      const subject = 'Registro de Aula - ProferPerdIA DoñanaDoku';
+      const body = `Resumen de evaluación (${log.length} partidas registradas):\n\n${lines}`;
+
+      if (navigator.share) {
+        navigator.share({ title: subject, text: body }).catch(() => {});
+      } else {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(body).then(() => showToast('📋 Resumen copiado y abriendo correo...'));
+        }
+        window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      }
+    }
+
+    function exportClassroomCSV() {
+      const log = getClassroomLog();
+      if (!log.length) return showToast('No hay registros para exportar');
+      const header = 'Fecha;Alumno;Clase;Actividad;Tiempo;Pistas;Desempeno\n';
+      const rows = log.map(r => `${r.date};"${r.student}";"${r.group}";"${r.activity}";${r.time};${r.hints};${r.level}`).join('\n');
+      const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'registro_aula_donanadoku.csv';
+      a.click();
+    }
+
+    function clearClassroomLog() {
+      if (confirm('¿Borrar todo el registro de aula guardado en este dispositivo?')) {
+        localStorage.removeItem('donanadoku_classroom_log');
+        renderClassroomLog();
+      }
+    }
+
+    function renderCurriculum() {
+      const ccaa = document.getElementById('cur-ccaa').value;
+      const cyc = document.getElementById('cur-cycle').value;
+      const data = CURRICULUM_DATA.cycles[cyc];
+      document.getElementById('curriculum-content').innerHTML = `
+        <div class="badge blue" style="margin-bottom:10px;">${CURRICULUM_DATA.normativa[ccaa]}</div>
+        <h4 style="margin:6px 0; color:var(--pine-dark);">${data.title}</h4>
+        <p style="font-size:0.86rem; color:var(--muted); margin:0 0 10px;"><strong>${data.ce}</strong></p>
+        <ul style="padding-left:18px; font-size:0.9rem; line-height:1.5; margin:0 0 14px;">
+          ${data.criteria.map(c => `<li>${c}</li>`).join('')}
+        </ul>
+        <h4 style="margin:8px 0 4px; color:var(--pine-dark); font-size:0.95rem;">Rúbrica rápida de desempeño</h4>
+        <div class="rubric-grid">
+          <div class="rubric-item" style="border-color:#D94F4F;"><strong>Iniciado (1⭐)</strong><br>Necesita más de 2 pistas o apoyo guiado.</div>
+          <div class="rubric-item" style="border-color:#F29E4C;"><strong>En proceso (2⭐)</strong><br>Resuelve con 1-2 pistas y detecta conflictos.</div>
+          <div class="rubric-item" style="border-color:#4A7C59;"><strong>Excelente (3⭐)</strong><br>Resuelve de forma autónoma sin pistas.</div>
+        </div>
+      `;
+    }
+
+    /* =========================================================
+       14. FACTS, MODALS, CONFETTI & KEYBOARD
+       ========================================================= */
+    function nextFact(increment = true) {
+      if (increment) state.factIdx = (state.factIdx + 1) % FACTS.length;
+      const txt = FACTS[state.factIdx];
+      document.getElementById('side-fact-text').textContent = txt;
+      document.getElementById('modal-fact-text').textContent = txt;
+      document.getElementById('fact-counter').textContent = `${state.factIdx + 1} / ${FACTS.length}`;
+    }
+
+    function openModal(id) {
+      if (id === 'modal-classroom') renderClassroomLog();
+      if (id === 'modal-curriculum') {
+        document.getElementById('cur-ccaa').value = document.getElementById('select-ccaa-quick').value;
+        renderCurriculum();
+      }
+      if (id === 'modal-fact') nextFact(false);
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // Canvas Confetti
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#EE7B82', '#4A7C59', '#F29E4C', '#3D7A9E', '#E6D5B8'];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 200,
+        w: 7 + Math.random() * 6,
+        h: 10 + Math.random() * 8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 2.5 + Math.random() * 4,
+        vx: (Math.random() - 0.5) * 3,
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.2
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 170) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    // Keyboard support for Sudoku
+    window.addEventListener('keydown', e => {
+      if (state.mode !== 'sudoku' || !document.getElementById('view-game').classList.contains('active')) return;
+      if (e.key >= '1' && e.key <= String(state.size)) inputSudokuValue(Number(e.key));
+      else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') inputSudokuValue(0);
+    });
+
+    // Init
+    renderLevels();
+    nextFact(false);
+    checkUrlParams();
+  </script>
+</body>
+</html>
