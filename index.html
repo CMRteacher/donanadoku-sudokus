@@ -6,13 +6,13 @@
   <title>ProferPerdIA · DoñanaDoku & Sudokus</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --font-display: 'Fredoka', 'Trebuchet MS', system-ui, sans-serif;
-      --font-body: 'Nunito', system-ui, sans-serif;
-      --wood-dark: #2C221E;
-      --wood-mid: #4A3728;
+      --font-game: 'Bungee', Impact, 'Arial Black', sans-serif;
+      --font-hud: 'Chakra Petch', system-ui, sans-serif;
+      --wood-dark: #1E1B2E;
+      --wood-mid: #312E59;
       --parchment: #FFF9EE;
       --parchment-2: #F6E9D2;
       --emerald: #22C55E;
@@ -36,33 +36,25 @@
       padding: 0;
       width: 100%;
       min-height: 100dvh;
-      font-family: var(--font-body);
+      font-family: var(--font-hud);
       color: var(--ink);
       overflow-x: hidden;
       background: linear-gradient(180deg, #0F4C75 0%, #3282B8 28%, #F4A261 68%, #E76F51 100%);
       background-attachment: fixed;
     }
 
-    #bg-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    #confetti-canvas {
+    #bg-canvas, #confetti-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 1500;
     }
+    #bg-canvas { z-index: 0; }
+    #confetti-canvas { z-index: 1500; }
 
     /* =========================================================
-       4D VIRTUAL INTRO (INTERACTIVE PARALLAX)
+       4D VIRTUAL INTRO
        ========================================================= */
     #intro-4d {
       position: fixed;
@@ -76,125 +68,104 @@
       perspective: 1100px;
       transition: opacity 0.55s ease, transform 0.55s ease;
     }
-
-    #intro-4d.hidden {
-      opacity: 0;
-      transform: scale(1.12);
-      pointer-events: none;
-    }
+    #intro-4d.hidden { opacity: 0; transform: scale(1.12); pointer-events: none; }
 
     .intro-scene {
       position: relative;
-      width: min(94vw, 640px);
+      width: min(94vw, 660px);
       text-align: center;
       transform-style: preserve-3d;
       padding: 20px;
     }
 
-    .intro-badge {
-      display: inline-block;
-      background: rgba(255,255,255,0.18);
-      border: 2px solid rgba(255,255,255,0.5);
-      color: #FEF08A;
-      font-family: var(--font-display);
-      padding: 5px 16px;
+    .profe-logo-seal {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #1E1B4B, #312E81);
+      border: 3px solid #FDE047;
       border-radius: 999px;
+      padding: 6px 18px 6px 10px;
+      color: #FEF08A;
+      font-family: var(--font-game);
       font-size: 0.9rem;
+      letter-spacing: 1px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      transform: translateZ(45px);
       margin-bottom: 10px;
-      transform: translateZ(40px);
     }
 
     .intro-title {
-      font-family: var(--font-display);
-      font-size: clamp(2.1rem, 7vw, 3.8rem);
+      font-family: var(--font-game);
+      font-size: clamp(2rem, 6.5vw, 3.6rem);
       color: #FFF;
       margin: 6px 0 8px;
-      line-height: 1.02;
-      transform: translateZ(60px);
-      text-shadow: 0 4px 0 #9D174D, 0 8px 0 #312E81, 0 16px 26px rgba(0,0,0,0.5);
+      line-height: 1.05;
+      transform: translateZ(65px);
+      text-shadow: 0 5px 0 #9D174D, 0 10px 0 #1E1B4B, 0 18px 28px rgba(0,0,0,0.55);
+      letter-spacing: 1.5px;
     }
 
     .intro-sub {
-      font-family: var(--font-display);
+      font-family: var(--font-hud);
+      font-weight: 700;
       color: #FEF9C3;
-      font-size: clamp(1rem, 3vw, 1.3rem);
+      font-size: clamp(1rem, 2.8vw, 1.25rem);
       margin: 0 0 22px;
       transform: translateZ(45px);
+      letter-spacing: 1px;
+      text-transform: uppercase;
     }
 
     .btn-start-4d {
-      font-family: var(--font-display);
-      font-size: clamp(1.15rem, 3.5vw, 1.5rem);
-      font-weight: 700;
+      font-family: var(--font-game);
+      font-size: clamp(1.05rem, 3vw, 1.35rem);
       color: #1E1B4B;
       background: linear-gradient(180deg, #FEF08A 0%, #F59E0B 100%);
       border: 4px solid #FFF;
       border-bottom: 8px solid #B45309;
-      border-radius: 999px;
-      padding: 15px 38px;
+      border-radius: 18px;
+      padding: 15px 34px;
       cursor: pointer;
       transform: translateZ(90px);
-      box-shadow: 0 14px 32px rgba(0,0,0,0.4);
+      box-shadow: 0 14px 32px rgba(0,0,0,0.45);
       transition: transform 0.12s ease;
+      letter-spacing: 1px;
     }
     .btn-start-4d:hover { transform: translateZ(90px) scale(1.06); }
     .btn-start-4d:active { transform: translateZ(90px) translateY(4px); border-bottom-width: 4px; }
 
     /* =========================================================
-       REALISTIC WALKING IBERIAN LYNX SVG ANIMATION
+       REALISTIC WALKING IBERIAN LYNX ANIMATION
        ========================================================= */
     .lynx-walker { display: inline-block; }
     .lynx-leg-front-a, .lynx-leg-back-b {
-      transform-origin: top center;
-      transform-box: fill-box;
+      transform-origin: top center; transform-box: fill-box;
       animation: walkSwingA 0.7s ease-in-out infinite;
     }
     .lynx-leg-front-b, .lynx-leg-back-a {
-      transform-origin: top center;
-      transform-box: fill-box;
+      transform-origin: top center; transform-box: fill-box;
       animation: walkSwingB 0.7s ease-in-out infinite;
     }
-    .lynx-tail {
-      transform-origin: left center;
-      transform-box: fill-box;
-      animation: tailWag 1.2s ease-in-out infinite;
-    }
-    .lynx-body-bob {
-      animation: bodyStride 0.35s ease-in-out infinite alternate;
-    }
-    .lynx-paused .lynx-leg-front-a,
-    .lynx-paused .lynx-leg-front-b,
-    .lynx-paused .lynx-leg-back-a,
-    .lynx-paused .lynx-leg-back-b,
-    .lynx-paused .lynx-body-bob {
-      animation-play-state: paused;
-    }
+    .lynx-tail { transform-origin: left center; transform-box: fill-box; animation: tailWag 1.2s ease-in-out infinite; }
+    .lynx-body-bob { animation: bodyStride 0.35s ease-in-out infinite alternate; }
+    .lynx-paused .lynx-leg-front-a, .lynx-paused .lynx-leg-front-b,
+    .lynx-paused .lynx-leg-back-a, .lynx-paused .lynx-leg-back-b,
+    .lynx-paused .lynx-body-bob { animation-play-state: paused; }
 
-    @keyframes walkSwingA {
-      0%, 100% { transform: rotate(-18deg); }
-      50% { transform: rotate(20deg); }
-    }
-    @keyframes walkSwingB {
-      0%, 100% { transform: rotate(20deg); }
-      50% { transform: rotate(-18deg); }
-    }
-    @keyframes tailWag {
-      0%, 100% { transform: rotate(-10deg); }
-      50% { transform: rotate(12deg); }
-    }
-    @keyframes bodyStride {
-      from { transform: translateY(0px); }
-      to { transform: translateY(-2.5px); }
-    }
+    @keyframes walkSwingA { 0%,100% { transform: rotate(-18deg); } 50% { transform: rotate(20deg); } }
+    @keyframes walkSwingB { 0%,100% { transform: rotate(20deg); } 50% { transform: rotate(-18deg); } }
+    @keyframes tailWag { 0%,100% { transform: rotate(-10deg); } 50% { transform: rotate(12deg); } }
+    @keyframes bodyStride { from { transform: translateY(0px); } to { transform: translateY(-2.5px); } }
 
     /* =========================================================
-       TOP GAME HUD BAR + AULA VIRTUAL DROPDOWN
+       TOP HUD BAR + PROFEPERDIA LOGO + AULA DROPDOWN
        ========================================================= */
     header.topbar {
       position: sticky;
       top: 0;
       z-index: 200;
-      background: linear-gradient(180deg, #2C221E 0%, #3E2F28 100%);
+      background: linear-gradient(180deg, #1E1B2E 0%, #2D2A4A 100%);
       border-bottom: 4px solid var(--amber);
       padding: 8px 14px;
       display: flex;
@@ -202,51 +173,57 @@
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
       color: #FFF;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .brand-logo-wrap {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #FDE047, #F59E0B);
+      border: 2.5px solid #FFF;
+      display: grid; place-items: center;
+      overflow: hidden;
+      box-shadow: 0 3px 0 #B45309;
     }
+    .brand-logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
 
     .brand-title h1 {
       margin: 0;
-      font-family: var(--font-display);
-      font-size: 1.18rem;
+      font-family: var(--font-game);
+      font-size: 1.05rem;
       color: #FEF08A;
-      line-height: 1.05;
+      letter-spacing: 0.8px;
+      line-height: 1.1;
     }
     .brand-title span {
-      font-size: 0.74rem;
-      color: #FDBA74;
-      font-weight: 800;
+      font-size: 0.72rem;
+      color: #93C5FD;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
     }
 
-    .hud-right {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
+    .hud-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 
     .acorn-pill {
-      background: rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.1);
       border: 2px solid var(--amber);
       border-radius: 999px;
       padding: 4px 11px;
-      font-family: var(--font-display);
-      font-size: 0.86rem;
+      font-family: var(--font-game);
+      font-size: 0.82rem;
       color: #FEF08A;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
 
-    /* Dropdown Menu for Aula Virtual */
+    .svg-ico { width: 18px; height: 18px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
+    .svg-ico-lg { width: 38px; height: 38px; display: inline-block; }
+
+    /* Dropdown */
     .dropdown { position: relative; }
     .dropdown-panel {
       display: none;
@@ -259,20 +236,20 @@
       border: 3.5px solid var(--wood-dark);
       border-radius: 18px;
       padding: 14px;
-      box-shadow: 0 14px 36px rgba(0,0,0,0.4);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.45);
       z-index: 300;
     }
     .dropdown-panel.open { display: block; animation: popIn 0.2s ease; }
     .dropdown-panel h4 {
-      font-family: var(--font-display);
+      font-family: var(--font-game);
       margin: 0 0 10px;
       color: var(--wood-dark);
-      font-size: 1rem;
+      font-size: 0.86rem;
       border-bottom: 2px solid #E5D5B5;
       padding-bottom: 6px;
     }
     .dropdown-field { margin-bottom: 8px; }
-    .dropdown-field label { display: block; font-size: 0.76rem; font-weight: 900; color: var(--muted); margin-bottom: 3px; }
+    .dropdown-field label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--muted); margin-bottom: 3px; text-transform: uppercase; }
     .dropdown-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
 
     @keyframes popIn {
@@ -281,39 +258,39 @@
     }
 
     /* =========================================================
-       CRAFTED GAME BUTTONS
+       VIDEO GAME BUTTONS
        ========================================================= */
     .btn {
-      font-family: var(--font-display);
-      font-size: 0.92rem;
-      font-weight: 700;
+      font-family: var(--font-game);
+      font-size: 0.82rem;
+      letter-spacing: 0.6px;
       border: 2.5px solid #FFF;
       border-bottom: 5px solid #94A3B8;
       border-radius: 14px;
-      padding: 9px 15px;
+      padding: 10px 14px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 7px;
       background: #FFF;
       color: var(--ink);
-      box-shadow: 0 5px 12px rgba(0,0,0,0.18);
-      transition: transform 0.1s ease, border-bottom-width 0.1s ease;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), border-bottom-width 0.1s ease;
     }
-    .btn:hover { transform: translateY(-2px); }
-    .btn:active { transform: translateY(3px); border-bottom-width: 2px; }
-    .btn-sm { padding: 6px 11px; font-size: 0.82rem; border-radius: 11px; border-bottom-width: 4px; }
+    .btn:hover { transform: translateY(-3px) scale(1.03); }
+    .btn:active { transform: translateY(3px) scale(0.97); border-bottom-width: 2px; }
+    .btn-sm { padding: 6px 10px; font-size: 0.74rem; border-radius: 11px; border-bottom-width: 4px; }
 
-    .btn-primary { background: linear-gradient(180deg, #4ADE80, var(--emerald)); color: #FFF; border-bottom-color: var(--emerald-d); text-shadow: 0 1.5px 0 rgba(0,0,0,0.25); }
-    .btn-coral { background: linear-gradient(180deg, #FB7185, var(--coral)); color: #FFF; border-bottom-color: var(--coral-d); text-shadow: 0 1.5px 0 rgba(0,0,0,0.25); }
-    .btn-amber { background: linear-gradient(180deg, #FCD34D, var(--amber)); color: #2C221E; border-bottom-color: var(--amber-d); }
-    .btn-sky { background: linear-gradient(180deg, #38BDF8, var(--sky)); color: #FFF; border-bottom-color: var(--sky-d); text-shadow: 0 1.5px 0 rgba(0,0,0,0.25); }
-    .btn-violet { background: linear-gradient(180deg, #A78BFA, var(--violet)); color: #FFF; border-bottom-color: var(--violet-d); text-shadow: 0 1.5px 0 rgba(0,0,0,0.25); }
+    .btn-primary { background: linear-gradient(180deg, #4ADE80, var(--emerald)); color: #FFF; border-bottom-color: var(--emerald-d); text-shadow: 0 2px 0 rgba(0,0,0,0.28); }
+    .btn-coral { background: linear-gradient(180deg, #FB7185, var(--coral)); color: #FFF; border-bottom-color: var(--coral-d); text-shadow: 0 2px 0 rgba(0,0,0,0.28); }
+    .btn-amber { background: linear-gradient(180deg, #FCD34D, var(--amber)); color: #1E1B2E; border-bottom-color: var(--amber-d); }
+    .btn-sky { background: linear-gradient(180deg, #38BDF8, var(--sky)); color: #FFF; border-bottom-color: var(--sky-d); text-shadow: 0 2px 0 rgba(0,0,0,0.28); }
+    .btn-violet { background: linear-gradient(180deg, #A78BFA, var(--violet)); color: #FFF; border-bottom-color: var(--violet-d); text-shadow: 0 2px 0 rgba(0,0,0,0.28); }
     .btn-dark { background: linear-gradient(180deg, #475569, #1E293B); color: #FFF; border-bottom-color: #0F172A; }
 
     /* =========================================================
-       FRAMED RESPONSIVE MAIN SHELL
+       MAIN SHELL & INTERACTIVE CENTERED CARDS
        ========================================================= */
     main {
       position: relative;
@@ -330,13 +307,12 @@
     .game-panel {
       background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-2) 100%);
       border: 4px solid var(--wood-dark);
-      border-radius: 24px;
-      padding: 18px;
-      box-shadow: 0 10px 0 rgba(44, 34, 30, 0.45), 0 18px 36px rgba(0,0,0,0.28);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 9px 0 rgba(30, 27, 46, 0.45), 0 18px 34px rgba(0,0,0,0.28);
       margin-bottom: 14px;
     }
 
-    /* Home Player Name Strip */
     .player-banner {
       display: grid;
       grid-template-columns: auto 1fr auto;
@@ -344,90 +320,93 @@
       align-items: center;
     }
 
-    .player-input-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .player-input-wrap { display: flex; flex-direction: column; gap: 4px; }
     .player-input-wrap label {
-      font-family: var(--font-display);
-      font-size: 0.92rem;
+      font-family: var(--font-game);
+      font-size: 0.78rem;
       color: var(--wood-mid);
+      letter-spacing: 0.6px;
     }
+
     .form-control {
       width: 100%;
       padding: 9px 13px;
       border-radius: 12px;
       border: 2.5px solid #C8B496;
       background: #FFF;
-      font-family: var(--font-body);
-      font-weight: 800;
-      font-size: 0.94rem;
+      font-family: var(--font-hud);
+      font-weight: 700;
+      font-size: 0.95rem;
       color: var(--ink);
     }
     .form-control:focus { outline: none; border-color: var(--sky); }
 
-    /* Mode & Level Grid */
     .setup-grid {
       display: grid;
-      grid-template-columns: 1fr 1.15fr;
+      grid-template-columns: 1fr 1.2fr;
       gap: 14px;
       margin-bottom: 14px;
     }
 
     .panel-title {
-      font-family: var(--font-display);
-      margin: 0 0 10px;
-      font-size: 1.12rem;
+      font-family: var(--font-game);
+      margin: 0 0 12px;
+      font-size: 0.96rem;
       color: var(--wood-dark);
       display: flex;
       align-items: center;
-      gap: 7px;
+      justify-content: center;
+      gap: 8px;
+      letter-spacing: 0.7px;
     }
 
     .mode-options, .level-list {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 9px;
+      gap: 10px;
     }
 
-    .mode-card {
+    /* Centered & Interactive Mode & Level Cards */
+    .mode-card, .level-btn {
       border: 3px solid #D5C3A5;
       border-bottom: 6px solid #B59E7D;
       border-radius: 16px;
-      padding: 12px;
+      padding: 14px 10px;
       cursor: pointer;
       background: #FFF;
-      text-align: left;
-      transition: transform 0.12s ease;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, border-color 0.14s ease;
     }
-    .mode-card:hover { transform: translateY(-2px); }
+    .mode-card:hover, .level-btn:hover {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 10px 20px rgba(30, 27, 46, 0.16);
+      border-color: var(--sky);
+    }
+    .mode-card:active, .level-btn:active {
+      transform: translateY(2px) scale(0.97);
+      border-bottom-width: 3px;
+    }
     .mode-card.selected {
       border-color: var(--emerald-d);
       border-bottom-color: #14532D;
       background: linear-gradient(160deg, #DCFCE7, #FFF);
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25);
     }
-    .mode-card .mode-icon { font-size: 1.8rem; display: block; margin-bottom: 3px; }
-    .mode-card strong { font-family: var(--font-display); font-size: 1.02rem; display: block; }
-    .mode-card small { font-size: 0.78rem; color: var(--muted); font-weight: 700; display: block; margin-top: 2px; }
+    .mode-card strong { font-family: var(--font-game); font-size: 0.9rem; color: var(--wood-dark); letter-spacing: 0.5px; }
 
-    .level-btn {
-      border: 3px solid #D5C3A5;
-      border-bottom: 5px solid #B59E7D;
-      border-radius: 13px;
-      padding: 9px 11px;
-      background: #FFF;
-      cursor: pointer;
-      text-align: left;
-      font-family: var(--font-body);
-    }
     .level-btn.selected {
       border-color: var(--amber-d);
       border-bottom-color: #92400E;
       background: linear-gradient(160deg, #FEF3C7, #FFF);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
     }
-    .level-btn strong { font-family: var(--font-display); display: block; font-size: 0.92rem; }
-    .level-btn span { font-size: 0.74rem; color: var(--muted); font-weight: 800; }
+    .level-btn strong { font-family: var(--font-game); font-size: 0.78rem; color: var(--wood-dark); }
+    .level-btn span { font-size: 0.76rem; color: var(--muted); font-weight: 700; }
 
     .action-dock {
       display: grid;
@@ -436,7 +415,7 @@
     }
 
     /* =========================================================
-       GAME SCREEN (PERFECTLY FRAMED ON ALL SCREENS)
+       GAME SCREEN & INTERACTIVE CELLS
        ========================================================= */
     .game-header {
       display: flex;
@@ -446,17 +425,18 @@
       gap: 8px;
       padding: 10px 14px;
     }
-
     .game-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-
     .stat-pill {
       background: #FFF;
       padding: 5px 11px;
       border-radius: 999px;
-      font-family: var(--font-display);
-      font-size: 0.85rem;
+      font-family: var(--font-game);
+      font-size: 0.74rem;
       color: var(--wood-dark);
       border: 2px solid #D5C3A5;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .online-banner {
@@ -481,32 +461,16 @@
       align-items: start;
     }
 
-    .board-stage {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .rules-strip {
-      width: 100%;
-      background: #DCFCE7;
-      border: 2px solid #86EFAC;
-      color: #14532D;
-      padding: 7px 12px;
-      border-radius: 12px;
-      font-size: 0.84rem;
-      font-weight: 800;
-      text-align: center;
-      margin-bottom: 8px;
-    }
+    .board-stage { display: flex; flex-direction: column; align-items: center; }
 
     .feedback-toast {
       min-height: 24px;
       margin-bottom: 8px;
-      font-family: var(--font-display);
-      font-size: 0.94rem;
+      font-family: var(--font-game);
+      font-size: 0.82rem;
       color: var(--coral-d);
       text-align: center;
+      letter-spacing: 0.5px;
     }
     .feedback-toast.ok { color: var(--emerald-d); }
 
@@ -520,42 +484,44 @@
       background: var(--wood-dark);
       user-select: none;
       touch-action: manipulation;
-      box-shadow: 0 8px 0 rgba(44, 34, 30, 0.35);
+      box-shadow: 0 9px 0 rgba(30, 27, 46, 0.4);
     }
 
     .cell {
       display: flex;
       align-items: center;
       justify-content: center;
+      text-align: center;
       cursor: pointer;
-      font-family: var(--font-display);
-      font-weight: 700;
-      border: 1px solid rgba(44, 34, 30, 0.22);
+      font-family: var(--font-game);
+      border: 1px solid rgba(30, 27, 46, 0.22);
       background: #FFF;
-      transition: transform 0.08s ease;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.12s ease, box-shadow 0.12s ease;
     }
-    .cell:active { transform: scale(0.92); }
+    .cell:hover { filter: brightness(1.06); box-shadow: inset 0 0 0 3px rgba(255,255,255,0.75); }
+    .cell:active { transform: scale(0.9); }
     .cell.reg-top { border-top: 3px solid var(--wood-dark); }
     .cell.reg-bottom { border-bottom: 3px solid var(--wood-dark); }
     .cell.reg-left { border-left: 3px solid var(--wood-dark); }
     .cell.reg-right { border-right: 3px solid var(--wood-dark); }
-    .cell .x-mark { font-size: 1.1em; color: rgba(44,34,30,0.45); pointer-events: none; }
-    .cell .token-mark { font-size: 1.55em; line-height: 1; pointer-events: none; }
+    .cell .x-mark { font-size: 1.1em; color: rgba(30,27,46,0.45); pointer-events: none; }
+    .cell .token-svg { width: 78%; height: 78%; pointer-events: none; animation: popElastic 0.24s cubic-bezier(0.34, 1.7, 0.64, 1); filter: drop-shadow(0 2px 3px rgba(0,0,0,0.22)); }
+
+    @keyframes popElastic {
+      from { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+      to { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
     .cell.conflict { box-shadow: inset 0 0 0 4px var(--coral) !important; }
     .cell.sudoku-fixed { background: #FEF3C7; color: var(--wood-dark); }
     .cell.sudoku-user { color: var(--sky-d); }
-    .cell.sudoku-selected { background: #BAE6FD !important; box-shadow: inset 0 0 0 3.5px var(--sky-d); }
+    .cell.sudoku-selected { background: #BAE6FD !important; box-shadow: inset 0 0 0 4px var(--sky-d); }
     .cell.sudoku-related { background: #F0F9FF; }
     .cell.sudoku-same { background: #FDE047; }
     .cell.box-right { border-right: 4px solid var(--wood-dark); }
     .cell.box-bottom { border-bottom: 4px solid var(--wood-dark); }
 
-    .board-controls {
-      width: 100%;
-      max-width: 460px;
-      margin-top: 10px;
-    }
-
+    .board-controls { width: 100%; max-width: 460px; margin-top: 10px; }
     .lince-tool-bar { display: flex; gap: 6px; }
     .tool-btn {
       flex: 1;
@@ -564,23 +530,33 @@
       border: 2.5px solid #C8B496;
       border-bottom: 4px solid #A68E6B;
       background: #FFF;
-      font-family: var(--font-display);
-      font-size: 0.85rem;
+      font-family: var(--font-game);
+      font-size: 0.74rem;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
     }
     .tool-btn.active { border-color: var(--emerald-d); background: #DCFCE7; color: #14532D; }
 
-    .keypad { display: grid; grid-template-columns: repeat(auto-fit, minmax(42px, 1fr)); gap: 6px; }
+    .keypad { display: grid; grid-template-columns: repeat(auto-fit, minmax(46px, 1fr)); gap: 6px; }
     .key-btn {
       padding: 10px 4px;
-      font-family: var(--font-display);
-      font-size: 1.25rem;
+      font-family: var(--font-game);
+      font-size: 1.15rem;
       border-radius: 12px;
       border: 2.5px solid #C8B496;
       border-bottom: 4px solid #A68E6B;
       background: #FFF;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease;
     }
+    .key-btn:hover { transform: translateY(-2px); border-color: var(--sky); }
+    .key-btn:active { transform: translateY(2px); }
     .key-btn.erase { background: #FFE4E6; color: var(--coral-d); border-color: var(--coral); }
 
     .token-picker { display: flex; gap: 6px; }
@@ -590,13 +566,18 @@
       border-radius: 12px;
       border: 2.5px solid #D5C3A5;
       background: #FFF;
-      font-family: var(--font-display);
+      font-family: var(--font-game);
+      font-size: 0.74rem;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
     }
     .token-choice.active { border-color: var(--coral); background: #FFE4E6; color: var(--coral-d); }
 
     /* =========================================================
-       WALKING REALISTIC LYNX COMPANION AT BOTTOM
+       WALKING REALISTIC LYNX COMPANION
        ========================================================= */
     #profe-companion {
       position: fixed;
@@ -609,15 +590,8 @@
       transition: left 5s linear;
       pointer-events: none;
     }
-
-    #profe-avatar {
-      cursor: pointer;
-      pointer-events: auto;
-      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.35));
-      transition: transform 0.25s ease;
-    }
+    #profe-avatar { cursor: pointer; pointer-events: auto; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.35)); transition: transform 0.25s ease; }
     #profe-avatar.flip-left { transform: scaleX(-1); }
-
     #profe-bubble {
       pointer-events: auto;
       background: #FFF;
@@ -625,108 +599,63 @@
       border-radius: 18px 18px 18px 4px;
       padding: 8px 12px;
       max-width: min(64vw, 290px);
-      box-shadow: 0 5px 0 rgba(44,34,30,0.25);
+      box-shadow: 0 5px 0 rgba(30,27,46,0.28);
       font-size: 0.82rem;
-      font-weight: 800;
+      font-weight: 700;
       line-height: 1.3;
       cursor: pointer;
     }
     #profe-bubble .bubble-tag {
       display: inline-block;
-      font-family: var(--font-display);
-      font-size: 0.7rem;
+      font-family: var(--font-game);
+      font-size: 0.65rem;
       background: var(--coral);
       color: #FFF;
-      padding: 1px 8px;
+      padding: 2px 8px;
       border-radius: 999px;
       margin-bottom: 3px;
     }
 
     /* =========================================================
-       MODALS, ONLINE ROOM & PRINT
+       MODALS, TABLES & PRINT
        ========================================================= */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.65);
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.68);
       backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 600;
+      display: none; align-items: center; justify-content: center;
+      padding: 14px; z-index: 600;
     }
     .modal-backdrop.open { display: flex; }
 
     .modal {
       background: var(--parchment);
       border: 4px solid var(--wood-dark);
-      border-radius: 24px;
-      max-width: 760px;
-      width: 100%;
-      max-height: 88dvh;
-      overflow-y: auto;
-      padding: 20px;
-      box-shadow: 0 14px 40px rgba(0,0,0,0.4);
+      border-radius: 22px;
+      max-width: 760px; width: 100%; max-height: 88dvh;
+      overflow-y: auto; padding: 20px;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.45);
     }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      border-bottom: 2px solid #E5D5B5;
-      padding-bottom: 8px;
-    }
-    .modal-header h3 { font-family: var(--font-display); margin: 0; font-size: 1.25rem; color: var(--wood-dark); }
-    .close-btn {
-      background: #FFE4E6;
-      border: 2px solid var(--coral);
-      width: 34px; height: 34px;
-      border-radius: 50%;
-      font-weight: 900;
-      color: var(--coral-d);
-      cursor: pointer;
-    }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 2px solid #E5D5B5; padding-bottom: 8px; }
+    .modal-header h3 { font-family: var(--font-game); margin: 0; font-size: 1rem; color: var(--wood-dark); }
+    .close-btn { background: #FFE4E6; border: 2px solid var(--coral); width: 34px; height: 34px; border-radius: 50%; font-weight: 900; color: var(--coral-d); cursor: pointer; }
 
     .online-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .online-box {
-      background: #FFF;
-      border: 3px solid #D5C3A5;
-      border-radius: 16px;
-      padding: 14px;
-    }
-    .room-code-big {
-      font-family: var(--font-display);
-      font-size: 1.7rem;
-      letter-spacing: 3px;
-      text-align: center;
-      background: #FEF3C7;
-      border: 3px dashed var(--amber-d);
-      border-radius: 12px;
-      padding: 10px;
-      margin: 10px 0;
-      color: var(--wood-dark);
-    }
+    .online-box { background: #FFF; border: 3px solid #D5C3A5; border-radius: 16px; padding: 14px; text-align: center; }
+    .room-code-big { font-family: var(--font-game); font-size: 1.55rem; letter-spacing: 3px; background: #FEF3C7; border: 3px dashed var(--amber-d); border-radius: 12px; padding: 10px; margin: 10px 0; color: var(--wood-dark); }
 
     .data-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin-top: 8px; background: #FFF; }
     .data-table th, .data-table td { padding: 7px 9px; border-bottom: 1px solid #E2E8F0; text-align: left; }
-    .data-table th { background: #DCFCE7; color: #14532D; font-family: var(--font-display); }
-
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-family: var(--font-display); font-size: 0.78rem; background: #DCFCE7; color: #14532D; }
+    .data-table th { background: #DCFCE7; color: #14532D; font-family: var(--font-game); font-size: 0.72rem; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-family: var(--font-game); font-size: 0.68rem; background: #DCFCE7; color: #14532D; }
 
     #toast {
-      position: fixed;
-      bottom: 20px; left: 50%;
+      position: fixed; bottom: 20px; left: 50%;
       transform: translateX(-50%) translateY(90px);
-      background: var(--wood-dark);
-      color: #FEF08A;
-      font-family: var(--font-display);
-      padding: 10px 20px;
-      border-radius: 999px;
-      border: 2.5px solid var(--amber);
-      z-index: 1600;
-      transition: transform 0.25s ease;
+      background: var(--wood-dark); color: #FEF08A;
+      font-family: var(--font-game); font-size: 0.78rem;
+      padding: 10px 20px; border-radius: 999px; border: 2.5px solid var(--amber);
+      z-index: 1600; transition: transform 0.25s ease;
     }
     #toast.show { transform: translateX(-50%) translateY(0); }
 
@@ -737,7 +666,7 @@
     }
     @media (max-width: 520px) {
       .mode-options, .level-list { grid-template-columns: 1fr; }
-      .brand-title h1 { font-size: 1rem; }
+      .brand-title h1 { font-size: 0.9rem; }
     }
 
     #print-report { display: none; }
@@ -757,97 +686,67 @@
   <!-- 4D VIRTUAL INTRO -->
   <div id="intro-4d">
     <div class="intro-scene" id="intro-scene">
-      <div class="intro-badge">🌿 PROFERPERDIA · PARQUE NACIONAL DE DOÑANA</div>
-      <div style="margin: 6px 0;">
-        <!-- Realistic Walking Iberian Lynx SVG (Hero) -->
-        <svg class="lynx-walker" viewBox="0 0 180 120" width="180" height="120" aria-label="Lince Ibérico caminando">
+      <div class="profe-logo-seal">
+        <svg viewBox="0 0 40 40" width="28" height="28">
+          <circle cx="20" cy="20" r="18" fill="#F59E0B" stroke="#FFF" stroke-width="2.5"/>
+          <text x="20" y="25" text-anchor="middle" fill="#1E1B4B" font-family="Bungee, sans-serif" font-size="14">PP</text>
+        </svg>
+        <span>PROFEPERDIA</span>
+      </div>
+      <div style="margin: 4px 0;">
+        <svg class="lynx-walker" viewBox="0 0 180 120" width="180" height="120" aria-label="Lince Ibérico">
           <g class="lynx-body-bob">
-            <!-- Back legs -->
-            <g class="lynx-leg-back-a">
-              <path d="M52,72 L44,104 L54,106 L62,74 Z" fill="#B87333" stroke="#2C221E" stroke-width="2.5" stroke-linejoin="round"/>
-              <ellipse cx="48" cy="106" rx="7" ry="4" fill="#F5E6D3" stroke="#2C221E" stroke-width="2"/>
-            </g>
-            <g class="lynx-leg-front-b">
-              <path d="M114,72 L120,104 L130,104 L124,72 Z" fill="#B87333" stroke="#2C221E" stroke-width="2.5" stroke-linejoin="round"/>
-              <ellipse cx="126" cy="106" rx="7" ry="4" fill="#F5E6D3" stroke="#2C221E" stroke-width="2"/>
-            </g>
-            <!-- Bobtail with black tip -->
-            <g class="lynx-tail">
-              <path d="M40,56 Q22,48 18,58 Q22,68 38,64 Z" fill="#D99044" stroke="#2C221E" stroke-width="2.5"/>
-              <path d="M18,58 Q21,51 27,54 L26,64 Q20,66 18,58 Z" fill="#1E293B"/>
-            </g>
-            <!-- Torso -->
-            <path d="M40,54 Q78,40 124,52 Q132,66 122,78 Q82,82 44,74 Q34,66 40,54 Z" fill="#E39B4B" stroke="#2C221E" stroke-width="2.8"/>
-            <!-- Realistic Leopard/Lynx Spots -->
-            <circle cx="62" cy="58" r="2.6" fill="#4A3728"/>
-            <circle cx="76" cy="53" r="3" fill="#4A3728"/>
-            <circle cx="88" cy="63" r="2.5" fill="#4A3728"/>
-            <circle cx="102" cy="56" r="2.8" fill="#4A3728"/>
-            <circle cx="68" cy="68" r="2.2" fill="#4A3728"/>
-            <circle cx="110" cy="67" r="2.4" fill="#4A3728"/>
-            <!-- Front/Near legs -->
-            <g class="lynx-leg-back-b">
-              <path d="M58,72 L64,106 L74,106 L68,72 Z" fill="#E39B4B" stroke="#2C221E" stroke-width="2.5" stroke-linejoin="round"/>
-              <ellipse cx="70" cy="107" rx="7.5" ry="4" fill="#FFF7EB" stroke="#2C221E" stroke-width="2"/>
-            </g>
-            <g class="lynx-leg-front-a">
-              <path d="M106,70 L98,106 L108,106 L116,72 Z" fill="#E39B4B" stroke="#2C221E" stroke-width="2.5" stroke-linejoin="round"/>
-              <ellipse cx="103" cy="107" rx="7.5" ry="4" fill="#FFF7EB" stroke="#2C221E" stroke-width="2"/>
-            </g>
-            <!-- Head & Realistic Cheek Ruff (Patillas del Lince) -->
-            <polygon points="122,36 118,16 134,29" fill="#D99044" stroke="#2C221E" stroke-width="2.5" stroke-linejoin="round"/>
-            <polygon points="146,35 154,15 156,33" fill="#D99044" stroke="#2C221E" stroke-width="2.5" stroke-linejoin="round"/>
-            <!-- Black ear tufts -->
+            <g class="lynx-leg-back-a"><path d="M52,72 L44,104 L54,106 L62,74 Z" fill="#B87333" stroke="#1E1B2E" stroke-width="2.5"/><ellipse cx="48" cy="106" rx="7" ry="4" fill="#F5E6D3" stroke="#1E1B2E" stroke-width="2"/></g>
+            <g class="lynx-leg-front-b"><path d="M114,72 L120,104 L130,104 L124,72 Z" fill="#B87333" stroke="#1E1B2E" stroke-width="2.5"/><ellipse cx="126" cy="106" rx="7" ry="4" fill="#F5E6D3" stroke="#1E1B2E" stroke-width="2"/></g>
+            <g class="lynx-tail"><path d="M40,56 Q22,48 18,58 Q22,68 38,64 Z" fill="#D99044" stroke="#1E1B2E" stroke-width="2.5"/><path d="M18,58 Q21,51 27,54 L26,64 Q20,66 18,58 Z" fill="#1E293B"/></g>
+            <path d="M40,54 Q78,40 124,52 Q132,66 122,78 Q82,82 44,74 Q34,66 40,54 Z" fill="#E39B4B" stroke="#1E1B2E" stroke-width="2.8"/>
+            <circle cx="62" cy="58" r="2.6" fill="#4A3728"/><circle cx="76" cy="53" r="3" fill="#4A3728"/><circle cx="88" cy="63" r="2.5" fill="#4A3728"/><circle cx="102" cy="56" r="2.8" fill="#4A3728"/>
+            <g class="lynx-leg-back-b"><path d="M58,72 L64,106 L74,106 L68,72 Z" fill="#E39B4B" stroke="#1E1B2E" stroke-width="2.5"/><ellipse cx="70" cy="107" rx="7.5" ry="4" fill="#FFF7EB" stroke="#1E1B2E" stroke-width="2"/></g>
+            <g class="lynx-leg-front-a"><path d="M106,70 L98,106 L108,106 L116,72 Z" fill="#E39B4B" stroke="#1E1B2E" stroke-width="2.5"/><ellipse cx="103" cy="107" rx="7.5" ry="4" fill="#FFF7EB" stroke="#1E1B2E" stroke-width="2"/></g>
+            <polygon points="122,36 118,16 134,29" fill="#D99044" stroke="#1E1B2E" stroke-width="2.5"/><polygon points="146,35 154,15 156,33" fill="#D99044" stroke="#1E1B2E" stroke-width="2.5"/>
             <path d="M118,16 L115,9 M154,15 L158,8" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
-            <ellipse cx="139" cy="46" rx="20" ry="17" fill="#EBA658" stroke="#2C221E" stroke-width="2.6"/>
-            <!-- White ruff beard -->
-            <path d="M122,49 Q116,60 128,63 L134,58 Z" fill="#FFF7EB" stroke="#2C221E" stroke-width="2"/>
-            <path d="M155,49 Q162,59 150,63 L145,58 Z" fill="#FFF7EB" stroke="#2C221E" stroke-width="2"/>
-            <!-- Amber Eyes -->
-            <circle cx="133" cy="43" r="3.4" fill="#FDE047" stroke="#2C221E" stroke-width="1.5"/>
-            <circle cx="148" cy="43" r="3.4" fill="#FDE047" stroke="#2C221E" stroke-width="1.5"/>
-            <circle cx="133.5" cy="43" r="1.6" fill="#1E293B"/>
-            <circle cx="148.5" cy="43" r="1.6" fill="#1E293B"/>
-            <!-- Nose & Muzzle -->
-            <polygon points="139,49 145,49 142,53" fill="#E11D48"/>
-            <path d="M137,55 Q142,58 147,55" fill="none" stroke="#2C221E" stroke-width="2" stroke-linecap="round"/>
+            <ellipse cx="139" cy="46" rx="20" ry="17" fill="#EBA658" stroke="#1E1B2E" stroke-width="2.6"/>
+            <path d="M122,49 Q116,60 128,63 L134,58 Z" fill="#FFF7EB" stroke="#1E1B2E" stroke-width="2"/><path d="M155,49 Q162,59 150,63 L145,58 Z" fill="#FFF7EB" stroke="#1E1B2E" stroke-width="2"/>
+            <circle cx="133" cy="43" r="3.4" fill="#FDE047" stroke="#1E1B2E" stroke-width="1.5"/><circle cx="148" cy="43" r="3.4" fill="#FDE047" stroke="#1E1B2E" stroke-width="1.5"/>
+            <circle cx="133.5" cy="43" r="1.6" fill="#1E293B"/><circle cx="148.5" cy="43" r="1.6" fill="#1E293B"/>
+            <polygon points="139,49 145,49 142,53" fill="#E11D48"/><path d="M137,55 Q142,58 147,55" fill="none" stroke="#1E1B2E" stroke-width="2" stroke-linecap="round"/>
           </g>
         </svg>
       </div>
       <h1 class="intro-title">DOÑANADOKU 4D</h1>
-      <p class="intro-sub">🐾 LinceDoku · Sudokus · Retos Online Multidispositivo 🦩</p>
-      <button class="btn-start-4d" onclick="enterGameWorld()">🚀 ¡ENTRAR AL PARQUE!</button>
+      <p class="intro-sub">LINCEDOKU · SUDOKU · RETOS ONLINE</p>
+      <button class="btn-start-4d" onclick="enterGameWorld()">START GAME</button>
     </div>
   </div>
 
-  <!-- TOP HUD BAR WITH AULA VIRTUAL DROPDOWN -->
+  <!-- TOP HUD BAR -->
   <header class="topbar">
     <div class="brand" onclick="showView('home')">
-      <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
-        <polygon points="16,24 11,7 28,17" fill="#D99044" stroke="#FEF08A" stroke-width="2"/>
-        <polygon points="48,24 53,7 36,17" fill="#D99044" stroke="#FEF08A" stroke-width="2"/>
-        <path d="M11,7 L9,2 M53,7 L55,2" stroke="#FEF08A" stroke-width="2.5" stroke-linecap="round"/>
-        <ellipse cx="32" cy="36" rx="20" ry="17" fill="#EBA658" stroke="#FEF08A" stroke-width="2"/>
-        <circle cx="25" cy="34" r="3" fill="#1E293B"/>
-        <circle cx="39" cy="34" r="3" fill="#1E293B"/>
-        <polygon points="29,40 35,40 32,44" fill="#F43F5E"/>
-      </svg>
+      <div class="brand-logo-wrap" title="ProfePerdIA">
+        <img src="logo.png" alt="ProfePerdIA" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+        <svg style="display:none;" viewBox="0 0 48 48" width="40" height="40">
+          <rect width="48" height="48" rx="10" fill="#1E1B4B"/>
+          <circle cx="24" cy="24" r="18" fill="#F59E0B" stroke="#FEF08A" stroke-width="2.5"/>
+          <text x="24" y="29" text-anchor="middle" fill="#1E1B4B" font-family="Bungee, sans-serif" font-size="14">PP</text>
+        </svg>
+      </div>
       <div class="brand-title">
-        <h1>ProferPerdIA · DoñanaDoku</h1>
-        <span>Huelva · 500 niveles por curso</span>
+        <h1>PROFEPERDIA · DOÑANADOKU</h1>
+        <span>500 NIVELES POR CURSO · HUELVA</span>
       </div>
     </div>
 
     <div class="hud-right">
-      <span class="acorn-pill" title="Bellotas ganadas">🌰 <span id="acorn-count">0</span></span>
-      <button id="btn-music" class="btn btn-sm btn-dark" onclick="toggleMusic()">🎵 Música: OFF</button>
-      <button class="btn btn-sm btn-sky" onclick="openModal('modal-online')">🌐 Reto Online</button>
+      <span class="acorn-pill" title="Bellotas">
+        <span id="ico-acorn-hud"></span> <span id="acorn-count">0</span>
+      </span>
+      <button id="btn-music" class="btn btn-sm btn-dark" onclick="toggleMusic()">MUSICA: OFF</button>
+      <button class="btn btn-sm btn-sky" onclick="openModal('modal-online')">ONLINE</button>
 
-      <!-- AULA VIRTUAL DROPDOWN -->
       <div class="dropdown">
-        <button class="btn btn-sm btn-amber" onclick="toggleAulaDropdown(event)">🏫 Aula Virtual ▾</button>
+        <button class="btn btn-sm btn-amber" onclick="toggleAulaDropdown(event)">AULA VIRTUAL ▾</button>
         <div class="dropdown-panel" id="aula-dropdown">
-          <h4>🏫 Configuración de Aula Virtual</h4>
+          <h4>AULA VIRTUAL</h4>
           <div class="dropdown-field">
             <label>Clase / Grupo</label>
             <input id="input-group" class="form-control" type="text" placeholder="Ej. 4ºB · CEIP Doñana" />
@@ -867,12 +766,12 @@
             </select>
           </div>
           <div class="dropdown-field">
-            <label>Elegir Nivel / Curso desde Aula</label>
+            <label>Elegir Nivel / Curso</label>
             <select id="aula-level-select" class="form-control" onchange="syncLevelFromAula()"></select>
           </div>
           <div class="dropdown-actions">
-            <button class="btn btn-sm btn-primary" onclick="closeAulaDropdown(); openModal('modal-classroom')">📊 Registro</button>
-            <button class="btn btn-sm btn-violet" onclick="closeAulaDropdown(); openModal('modal-curriculum')">📚 LOMLOE</button>
+            <button class="btn btn-sm btn-primary" onclick="closeAulaDropdown(); openModal('modal-classroom')">REGISTRO</button>
+            <button class="btn btn-sm btn-violet" onclick="closeAulaDropdown(); openModal('modal-curriculum')">LOMLOE</button>
           </div>
         </div>
       </div>
@@ -882,45 +781,49 @@
   <main>
     <!-- HOME VIEW -->
     <section id="view-home" class="view active">
-      <!-- Player Name + Status Banner -->
       <div class="game-panel player-banner">
-        <div style="font-size:2.4rem;">🧭</div>
-        <div class="player-input-wrap">
-          <label for="input-student">👤 Nombre del explorador/a (se guarda en tu registro y retos online):</label>
-          <input id="input-student" class="form-control" type="text" placeholder="Escribe tu nombre aquí (ej. Lucía, Hugo...)" />
+        <div class="brand-logo-wrap" style="width:54px; height:54px;">
+          <img src="logo.png" alt="ProfePerdIA" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <svg style="display:none;" viewBox="0 0 48 48" width="48" height="48">
+            <rect width="48" height="48" rx="10" fill="#1E1B4B"/>
+            <circle cx="24" cy="24" r="18" fill="#F59E0B" stroke="#FEF08A" stroke-width="2.5"/>
+            <text x="24" y="29" text-anchor="middle" fill="#1E1B4B" font-family="Bungee, sans-serif" font-size="14">PP</text>
+          </svg>
         </div>
-        <button class="btn btn-coral" onclick="openModal('modal-online')">🌐 Retar Online</button>
+        <div class="player-input-wrap">
+          <label for="input-student">NOMBRE DEL JUGADOR / EXPLORADOR</label>
+          <input id="input-student" class="form-control" type="text" placeholder="Escribe tu nombre..." />
+        </div>
+        <button class="btn btn-coral" onclick="openModal('modal-online')">RETO ONLINE</button>
       </div>
 
       <div class="setup-grid">
         <div class="game-panel" style="margin-bottom:0;">
-          <h3 class="panel-title">🎮 1. Modo de Juego</h3>
+          <h3 class="panel-title">MODO DE JUEGO</h3>
           <div class="mode-options">
             <button class="mode-card selected" id="mode-lince" onclick="selectMode('lince')">
-              <span class="mode-icon">🐾</span>
-              <strong>LinceDoku</strong>
-              <small>1 guardián por fila, columna y color, sin tocarse.</small>
+              <span id="ico-mode-lince"></span>
+              <strong>LINCEDOKU</strong>
             </button>
             <button class="mode-card" id="mode-sudoku" onclick="selectMode('sudoku')">
-              <span class="mode-icon">🔢</span>
-              <strong>Sudoku Clásico</strong>
-              <small>Iconos de Huelva (5 años) y números 4×4, 6×6 y 9×9.</small>
+              <span id="ico-mode-sudoku"></span>
+              <strong>SUDOKU CLASICO</strong>
             </button>
           </div>
         </div>
 
         <div class="game-panel" style="margin-bottom:0;">
-          <h3 class="panel-title">🏆 2. Nivel (500 retos/curso)</h3>
+          <h3 class="panel-title">NIVEL (500 RETOS / CURSO)</h3>
           <div class="level-list" id="level-list"></div>
         </div>
       </div>
 
       <div class="game-panel">
         <div class="action-dock">
-          <button class="btn btn-primary" onclick="startGame({ daily: false, duel: false })">🚀 Jugar</button>
-          <button class="btn btn-amber" onclick="startGame({ daily: true, duel: false })">📅 Reto Diario</button>
-          <button class="btn btn-sky" onclick="openModal('modal-online')">🌐 Online (2 Tablets)</button>
-          <button class="btn btn-violet" onclick="openModal('modal-duel')">⚔️ Duelo Local</button>
+          <button class="btn btn-primary" onclick="startGame({ daily: false, duel: false })">JUGAR</button>
+          <button class="btn btn-amber" onclick="startGame({ daily: true, duel: false })">RETO DIARIO</button>
+          <button class="btn btn-sky" onclick="openModal('modal-online')">ONLINE</button>
+          <button class="btn btn-violet" onclick="openModal('modal-duel')">DUELO LOCAL</button>
         </div>
       </div>
     </section>
@@ -929,30 +832,29 @@
     <section id="view-game" class="view">
       <div id="online-banner" class="online-banner">
         <div>
-          <strong id="online-banner-title" style="font-family:var(--font-display);">🌐 Reto Online Activo</strong>
-          <div id="online-banner-sub" style="font-size:0.82rem; opacity:0.95;"></div>
+          <strong id="online-banner-title" style="font-family:var(--font-game); font-size:0.86rem;">SALA ONLINE</strong>
+          <div id="online-banner-sub" style="font-size:0.82rem;"></div>
         </div>
-        <button class="btn btn-sm btn-amber" onclick="shareActiveBoard()">📤 Invitar / Enviar</button>
+        <button class="btn btn-sm btn-amber" onclick="shareActiveBoard()">INVITAR</button>
       </div>
 
       <div class="game-panel game-header">
         <div class="game-meta">
-          <button class="btn btn-sm btn-dark" onclick="showView('home')">⬅️ Inicio</button>
-          <span class="stat-pill" id="pill-mode">🐾 LinceDoku</span>
-          <span class="stat-pill">⏱️ <span id="timer-display">00:00</span></span>
-          <span class="stat-pill">💡 <span id="hints-display">0</span></span>
-          <span class="stat-pill" id="pill-best">🏆 --</span>
+          <button class="btn btn-sm btn-dark" onclick="showView('home')">MENU</button>
+          <span class="stat-pill" id="pill-mode">LINCEDOKU</span>
+          <span class="stat-pill" id="timer-display">00:00</span>
+          <span class="stat-pill">PISTAS: <span id="hints-display">0</span></span>
+          <span class="stat-pill" id="pill-best">BEST: --</span>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn btn-sm btn-amber" onclick="giveHint()">💡 Pista</button>
-          <button class="btn btn-sm" onclick="resetBoard()">🔄 Reiniciar</button>
-          <button class="btn btn-sm btn-primary" onclick="newRandomBoard()">⏭️ Siguiente</button>
+          <button class="btn btn-sm btn-amber" onclick="giveHint()">PISTA</button>
+          <button class="btn btn-sm" onclick="resetBoard()">REINICIAR</button>
+          <button class="btn btn-sm btn-primary" onclick="newRandomBoard()">SIGUIENTE</button>
         </div>
       </div>
 
       <div class="game-layout">
         <div class="game-panel board-stage">
-          <div class="rules-strip" id="rules-strip"></div>
           <div class="feedback-toast" id="feedback-toast"></div>
           <div class="board" id="board" role="grid"></div>
           <div class="board-controls" id="board-controls"></div>
@@ -960,24 +862,24 @@
 
         <aside style="display:flex; flex-direction:column; gap:12px;">
           <div class="game-panel" id="token-card" style="padding:14px; margin:0;">
-            <h3 class="panel-title" style="font-size:0.95rem;">🐾 Guardián</h3>
+            <h3 class="panel-title" style="font-size:0.84rem;">GUARDIAN</h3>
             <div class="token-picker">
-              <button class="token-choice active" id="tok-lynx" onclick="setLinceToken('lynx')">🐱 Lince</button>
-              <button class="token-choice" id="tok-flamingo" onclick="setLinceToken('flamingo')">🦩 Flamenco</button>
+              <button class="token-choice active" id="tok-lynx" onclick="setLinceToken('lynx')">LINCE</button>
+              <button class="token-choice" id="tok-flamingo" onclick="setLinceToken('flamingo')">FLAMENCO</button>
             </div>
           </div>
 
           <div class="game-panel" style="padding:14px; margin:0;">
-            <h3 class="panel-title" style="font-size:0.95rem;">🎯 Banco de 500 niveles</h3>
-            <div style="font-size:0.84rem; font-weight:800; color:var(--sky-d); margin-bottom:8px;" id="bank-progress-display">
-              Nivel #1 de 500
+            <h3 class="panel-title" style="font-size:0.84rem;">BANCO 500 NIVELES</h3>
+            <div style="font-size:0.84rem; font-weight:700; color:var(--sky-d); text-align:center; margin-bottom:8px;" id="bank-progress-display">
+              Nivel #1 / 500
             </div>
             <div style="display:flex; gap:6px;">
-              <input id="jump-level-input" type="number" min="1" max="500" placeholder="1 - 500" class="form-control" style="padding:6px 8px;" />
-              <button class="btn btn-sm btn-sky" onclick="jumpToLevelNumber()">Ir</button>
+              <input id="jump-level-input" type="number" min="1" max="500" placeholder="1 - 500" class="form-control" style="padding:6px 8px; text-align:center;" />
+              <button class="btn btn-sm btn-sky" onclick="jumpToLevelNumber()">IR</button>
             </div>
-            <div style="font-size:0.76rem; color:var(--muted); margin-top:6px;">
-              Código tablero: <strong id="seed-display"></strong>
+            <div style="font-size:0.74rem; color:var(--muted); margin-top:6px; text-align:center;">
+              CODIGO: <strong id="seed-display"></strong>
             </div>
           </div>
         </aside>
@@ -987,99 +889,70 @@
 
   <!-- WALKING REALISTIC IBERIAN LYNX COMPANION -->
   <div id="profe-companion">
-    <div id="profe-avatar" onclick="profeSpeakNow()" title="Haz clic en el lince de ProfePerdIA">
+    <div id="profe-avatar" onclick="profeSpeakNow()" title="Lince ProfePerdIA">
       <svg class="lynx-walker" id="companion-lynx-svg" viewBox="0 0 180 120" width="108" height="72">
         <g class="lynx-body-bob">
-          <g class="lynx-leg-back-a">
-            <path d="M52,72 L44,104 L54,106 L62,74 Z" fill="#B87333" stroke="#2C221E" stroke-width="3"/>
-            <ellipse cx="48" cy="106" rx="7" ry="4" fill="#F5E6D3" stroke="#2C221E" stroke-width="2"/>
-          </g>
-          <g class="lynx-leg-front-b">
-            <path d="M114,72 L120,104 L130,104 L124,72 Z" fill="#B87333" stroke="#2C221E" stroke-width="3"/>
-            <ellipse cx="126" cy="106" rx="7" ry="4" fill="#F5E6D3" stroke="#2C221E" stroke-width="2"/>
-          </g>
-          <g class="lynx-tail">
-            <path d="M40,56 Q22,48 18,58 Q22,68 38,64 Z" fill="#D99044" stroke="#2C221E" stroke-width="3"/>
-            <path d="M18,58 Q21,51 27,54 L26,64 Q20,66 18,58 Z" fill="#1E293B"/>
-          </g>
-          <path d="M40,54 Q78,40 124,52 Q132,66 122,78 Q82,82 44,74 Q34,66 40,54 Z" fill="#E39B4B" stroke="#2C221E" stroke-width="3"/>
-          <circle cx="62" cy="58" r="2.8" fill="#4A3728"/>
-          <circle cx="78" cy="54" r="3" fill="#4A3728"/>
-          <circle cx="92" cy="64" r="2.6" fill="#4A3728"/>
-          <circle cx="105" cy="57" r="2.8" fill="#4A3728"/>
-          <g class="lynx-leg-back-b">
-            <path d="M58,72 L64,106 L74,106 L68,72 Z" fill="#E39B4B" stroke="#2C221E" stroke-width="3"/>
-            <ellipse cx="70" cy="107" rx="7.5" ry="4" fill="#FFF7EB" stroke="#2C221E" stroke-width="2"/>
-          </g>
-          <g class="lynx-leg-front-a">
-            <path d="M106,70 L98,106 L108,106 L116,72 Z" fill="#E39B4B" stroke="#2C221E" stroke-width="3"/>
-            <ellipse cx="103" cy="107" rx="7.5" ry="4" fill="#FFF7EB" stroke="#2C221E" stroke-width="2"/>
-          </g>
-          <polygon points="122,36 118,16 134,29" fill="#D99044" stroke="#2C221E" stroke-width="3"/>
-          <polygon points="146,35 154,15 156,33" fill="#D99044" stroke="#2C221E" stroke-width="3"/>
+          <g class="lynx-leg-back-a"><path d="M52,72 L44,104 L54,106 L62,74 Z" fill="#B87333" stroke="#1E1B2E" stroke-width="3"/><ellipse cx="48" cy="106" rx="7" ry="4" fill="#F5E6D3" stroke="#1E1B2E" stroke-width="2"/></g>
+          <g class="lynx-leg-front-b"><path d="M114,72 L120,104 L130,104 L124,72 Z" fill="#B87333" stroke="#1E1B2E" stroke-width="3"/><ellipse cx="126" cy="106" rx="7" ry="4" fill="#F5E6D3" stroke="#1E1B2E" stroke-width="2"/></g>
+          <g class="lynx-tail"><path d="M40,56 Q22,48 18,58 Q22,68 38,64 Z" fill="#D99044" stroke="#1E1B2E" stroke-width="3"/><path d="M18,58 Q21,51 27,54 L26,64 Q20,66 18,58 Z" fill="#1E293B"/></g>
+          <path d="M40,54 Q78,40 124,52 Q132,66 122,78 Q82,82 44,74 Q34,66 40,54 Z" fill="#E39B4B" stroke="#1E1B2E" stroke-width="3"/>
+          <circle cx="62" cy="58" r="2.8" fill="#4A3728"/><circle cx="78" cy="54" r="3" fill="#4A3728"/><circle cx="92" cy="64" r="2.6" fill="#4A3728"/><circle cx="105" cy="57" r="2.8" fill="#4A3728"/>
+          <g class="lynx-leg-back-b"><path d="M58,72 L64,106 L74,106 L68,72 Z" fill="#E39B4B" stroke="#1E1B2E" stroke-width="3"/><ellipse cx="70" cy="107" rx="7.5" ry="4" fill="#FFF7EB" stroke="#1E1B2E" stroke-width="2"/></g>
+          <g class="lynx-leg-front-a"><path d="M106,70 L98,106 L108,106 L116,72 Z" fill="#E39B4B" stroke="#1E1B2E" stroke-width="3"/><ellipse cx="103" cy="107" rx="7.5" ry="4" fill="#FFF7EB" stroke="#1E1B2E" stroke-width="2"/></g>
+          <polygon points="122,36 118,16 134,29" fill="#D99044" stroke="#1E1B2E" stroke-width="3"/><polygon points="146,35 154,15 156,33" fill="#D99044" stroke="#1E1B2E" stroke-width="3"/>
           <path d="M118,16 L115,9 M154,15 L158,8" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
-          <ellipse cx="139" cy="46" rx="20" ry="17" fill="#EBA658" stroke="#2C221E" stroke-width="3"/>
-          <path d="M122,49 Q116,60 128,63 L134,58 Z" fill="#FFF7EB" stroke="#2C221E" stroke-width="2"/>
-          <path d="M155,49 Q162,59 150,63 L145,58 Z" fill="#FFF7EB" stroke="#2C221E" stroke-width="2"/>
-          <circle cx="133" cy="43" r="3.4" fill="#FDE047" stroke="#2C221E" stroke-width="1.5"/>
-          <circle cx="148" cy="43" r="3.4" fill="#FDE047" stroke="#2C221E" stroke-width="1.5"/>
-          <circle cx="133.5" cy="43" r="1.6" fill="#1E293B"/>
-          <circle cx="148.5" cy="43" r="1.6" fill="#1E293B"/>
-          <polygon points="139,49 145,49 142,53" fill="#E11D48"/>
-          <path d="M137,55 Q142,58 147,55" fill="none" stroke="#2C221E" stroke-width="2.2" stroke-linecap="round"/>
+          <ellipse cx="139" cy="46" rx="20" ry="17" fill="#EBA658" stroke="#1E1B2E" stroke-width="3"/>
+          <path d="M122,49 Q116,60 128,63 L134,58 Z" fill="#FFF7EB" stroke="#1E1B2E" stroke-width="2"/><path d="M155,49 Q162,59 150,63 L145,58 Z" fill="#FFF7EB" stroke="#1E1B2E" stroke-width="2"/>
+          <circle cx="133" cy="43" r="3.4" fill="#FDE047" stroke="#1E1B2E" stroke-width="1.5"/><circle cx="148" cy="43" r="3.4" fill="#FDE047" stroke="#1E1B2E" stroke-width="1.5"/>
+          <circle cx="133.5" cy="43" r="1.6" fill="#1E293B"/><circle cx="148.5" cy="43" r="1.6" fill="#1E293B"/>
+          <polygon points="139,49 145,49 142,53" fill="#E11D48"/><path d="M137,55 Q142,58 147,55" fill="none" stroke="#1E1B2E" stroke-width="2.2" stroke-linecap="round"/>
         </g>
       </svg>
     </div>
     <div id="profe-bubble" onclick="profeSpeakNow()">
-      <span class="bubble-tag" id="profe-tag">🐾 Lince ProfePerdIA</span>
-      <div id="profe-text">¡Hola! Tócame para un chiste o dato curioso de Doñana.</div>
+      <span class="bubble-tag" id="profe-tag">PROFEPERDIA</span>
+      <div id="profe-text">Tócame para un chiste matemático o un dato curioso de Doñana.</div>
     </div>
   </div>
 
-  <!-- MODAL: MODO ONLINE MULTIDISPOSITIVO -->
+  <!-- MODAL: ONLINE -->
   <div class="modal-backdrop" id="modal-online">
     <div class="modal">
       <div class="modal-header">
-        <h3>🌐 Modo Online · Reto entre Tablets o desde Casa</h3>
+        <h3>MODO ONLINE</h3>
         <button class="close-btn" onclick="closeModal('modal-online')">✕</button>
       </div>
-      <p style="margin-top:0; font-size:0.9rem; font-weight:700; color:var(--muted);">
-        Juega el <strong>exacto mismo tablero</strong> que tus compañeros desde tablets distintas o desde casa y compite por el mejor tiempo.
-      </p>
       <div class="online-grid">
         <div class="online-box">
-          <h4 style="font-family:var(--font-display); margin:0 0 6px;">1. Crear Sala y Retar</h4>
-          <p style="font-size:0.82rem; color:var(--muted); margin:0 0 8px;">Genera un código de sala para el modo y nivel seleccionados:</p>
+          <h4 style="font-family:var(--font-game); font-size:0.85rem; margin:0 0 6px;">CREAR SALA</h4>
           <div class="room-code-big" id="online-room-code">DON-123</div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn btn-sm btn-primary" style="flex:1;" onclick="startCreatedOnlineRoom()">🚀 Jugar esta Sala</button>
-            <button class="btn btn-sm btn-sky" onclick="copyOnlineRoomLink()">🔗 Copiar Enlace</button>
-            <button class="btn btn-sm btn-amber" onclick="generateNewRoomCode()">🎲 Otro</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;">
+            <button class="btn btn-sm btn-primary" onclick="startCreatedOnlineRoom()">JUGAR SALA</button>
+            <button class="btn btn-sm btn-sky" onclick="copyOnlineRoomLink()">COPIAR ENLACE</button>
+            <button class="btn btn-sm btn-amber" onclick="generateNewRoomCode()">OTRO</button>
           </div>
         </div>
-
         <div class="online-box">
-          <h4 style="font-family:var(--font-display); margin:0 0 6px;">2. Unirse a una Sala</h4>
-          <p style="font-size:0.82rem; color:var(--muted); margin:0 0 8px;">Introduce el código que te dio tu profe o compañero/a:</p>
-          <input id="join-room-input" class="form-control" type="text" placeholder="Ej. DON-482" style="text-transform:uppercase; text-align:center; font-size:1.1rem; margin-bottom:10px;" />
-          <button class="btn btn-coral" style="width:100%;" onclick="joinOnlineRoom()">⚡ Entrar al Reto</button>
+          <h4 style="font-family:var(--font-game); font-size:0.85rem; margin:0 0 6px;">UNIRSE CON CODIGO</h4>
+          <input id="join-room-input" class="form-control" type="text" placeholder="Ej. DON-482" style="text-transform:uppercase; text-align:center; font-size:1.05rem; margin:12px 0;" />
+          <button class="btn btn-coral" style="width:100%;" onclick="joinOnlineRoom()">ENTRAR</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: DUELO LOCAL -->
+  <!-- MODAL: DUELO -->
   <div class="modal-backdrop" id="modal-duel">
     <div class="modal" style="max-width:440px;">
       <div class="modal-header">
-        <h3>⚔️ Duelo Local (Misma Tablet)</h3>
+        <h3>DUELO LOCAL</h3>
         <button class="close-btn" onclick="closeModal('modal-duel')">✕</button>
       </div>
       <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
         <input id="duel-p1" class="form-control" type="text" value="Jugador 1" />
         <input id="duel-p2" class="form-control" type="text" value="Jugador 2" />
       </div>
-      <button class="btn btn-violet" style="width:100%;" onclick="launchDuel()">🚀 ¡Empezar Duelo!</button>
+      <button class="btn btn-violet" style="width:100%;" onclick="launchDuel()">EMPEZAR DUELO</button>
     </div>
   </div>
 
@@ -1087,11 +960,11 @@
   <div class="modal-backdrop" id="modal-win">
     <div class="modal" style="max-width:500px; text-align:center;">
       <div class="modal-header" style="justify-content:center; border:none;">
-        <h3 id="win-title">🎉 ¡RETO SUPERADO!</h3>
+        <h3 id="win-title">NIVEL SUPERADO</h3>
       </div>
-      <div style="font-size:2.4rem; letter-spacing:6px;" id="win-stars">⭐⭐⭐</div>
-      <p id="win-summary" style="font-size:1rem; font-weight:800; margin:10px 0;"></p>
-      <div id="win-online-compare" style="display:none; background:#E0F2FE; border:2px solid #0EA5E9; border-radius:12px; padding:10px; margin-bottom:12px; font-weight:800;"></div>
+      <div style="font-size:2.2rem; letter-spacing:6px; color:#F59E0B;" id="win-stars">★★★</div>
+      <p id="win-summary" style="font-size:1rem; font-weight:700; margin:10px 0;"></p>
+      <div id="win-online-compare" style="display:none; background:#E0F2FE; border:2px solid #0EA5E9; border-radius:12px; padding:10px; margin-bottom:12px; font-weight:700;"></div>
       <div id="win-actions" style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;"></div>
     </div>
   </div>
@@ -1100,16 +973,16 @@
   <div class="modal-backdrop" id="modal-classroom">
     <div class="modal">
       <div class="modal-header">
-        <h3>📊 Registro de Aula y Evaluación</h3>
+        <h3>REGISTRO DE AULA</h3>
         <button class="close-btn" onclick="closeModal('modal-classroom')">✕</button>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <div id="classroom-stats" style="font-weight:800;"></div>
+        <div id="classroom-stats" style="font-weight:700;"></div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn btn-sm btn-primary" onclick="printClassroomLog()">🖨️ Imprimir / PDF</button>
-          <button class="btn btn-sm btn-sky" onclick="sendClassroomLog()">✉️ Enviar</button>
-          <button class="btn btn-sm" onclick="exportClassroomCSV()">⬇️ CSV</button>
-          <button class="btn btn-sm btn-coral" onclick="clearClassroomLog()">🗑️ Limpiar</button>
+          <button class="btn btn-sm btn-primary" onclick="printClassroomLog()">IMPRIMIR / PDF</button>
+          <button class="btn btn-sm btn-sky" onclick="sendClassroomLog()">ENVIAR</button>
+          <button class="btn btn-sm" onclick="exportClassroomCSV()">CSV</button>
+          <button class="btn btn-sm btn-coral" onclick="clearClassroomLog()">LIMPIAR</button>
         </div>
       </div>
       <div style="overflow-x:auto;">
@@ -1125,7 +998,7 @@
   <div class="modal-backdrop" id="modal-curriculum">
     <div class="modal">
       <div class="modal-header">
-        <h3>📚 Criterios LOMLOE por CCAA</h3>
+        <h3>CRITERIOS LOMLOE POR CCAA</h3>
         <button class="close-btn" onclick="closeModal('modal-curriculum')">✕</button>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
@@ -1155,35 +1028,47 @@
   <div id="print-report"></div>
 
   <script>
+    /* =========================================================
+       REALISTIC ILLUSTRATED SVG ICONS (NO EMOJIS)
+       ========================================================= */
+    const SVG_ART = {
+      lynx: `<svg class="token-svg" viewBox="0 0 64 64"><polygon points="15,24 10,6 28,16" fill="#D99044" stroke="#1E1B2E" stroke-width="2.5"/><polygon points="49,24 54,6 36,16" fill="#D99044" stroke="#1E1B2E" stroke-width="2.5"/><path d="M10,6 L8,2 M54,6 L56,2" stroke="#1E1B2E" stroke-width="3" stroke-linecap="round"/><ellipse cx="32" cy="36" rx="21" ry="18" fill="#EBA658" stroke="#1E1B2E" stroke-width="2.5"/><path d="M12,38 Q6,48 18,51 L24,45 Z" fill="#FFF7EB" stroke="#1E1B2E" stroke-width="2"/><path d="M52,38 Q58,48 46,51 L40,45 Z" fill="#FFF7EB" stroke="#1E1B2E" stroke-width="2"/><circle cx="24" cy="33" r="3.6" fill="#FDE047" stroke="#1E1B2E" stroke-width="1.5"/><circle cx="40" cy="33" r="3.6" fill="#FDE047" stroke="#1E1B2E" stroke-width="1.5"/><circle cx="24" cy="33" r="1.6" fill="#1E1B2E"/><circle cx="40" cy="33" r="1.6" fill="#1E1B2E"/><polygon points="29,40 35,40 32,44" fill="#E11D48"/><path d="M27,46 Q32,49 37,46" fill="none" stroke="#1E1B2E" stroke-width="2" stroke-linecap="round"/></svg>`,
+      flamingo: `<svg class="token-svg" viewBox="0 0 64 64"><path d="M36,58 L36,38 M32,58 L36,44 L42,50" stroke="#D97706" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="35" cy="34" rx="14" ry="10" fill="#FB7185" stroke="#1E1B2E" stroke-width="2.2"/><path d="M24,32 Q16,20 26,12 Q32,8 34,14" fill="none" stroke="#FB7185" stroke-width="5.5" stroke-linecap="round"/><circle cx="33" cy="13" r="5" fill="#FB7185" stroke="#1E1B2E" stroke-width="2"/><path d="M37,13 L44,16 L38,18 Z" fill="#1E1B2E"/><circle cx="33" cy="12" r="1.4" fill="#1E1B2E"/></svg>`,
+      strawberry: `<svg class="token-svg" viewBox="0 0 64 64"><path d="M32,56 C18,52 12,34 16,22 C20,16 44,16 48,22 C52,34 46,52 32,56 Z" fill="#E11D48" stroke="#1E1B2E" stroke-width="2.5"/><path d="M20,20 Q32,10 44,20 L38,24 L32,18 L26,24 Z" fill="#22C55E" stroke="#1E1B2E" stroke-width="2"/><circle cx="25" cy="30" r="1.6" fill="#FEF08A"/><circle cx="39" cy="30" r="1.6" fill="#FEF08A"/><circle cx="32" cy="36" r="1.6" fill="#FEF08A"/><circle cx="26" cy="43" r="1.6" fill="#FEF08A"/><circle cx="38" cy="43" r="1.6" fill="#FEF08A"/><circle cx="32" cy="49" r="1.6" fill="#FEF08A"/></svg>`,
+      tortoise: `<svg class="token-svg" viewBox="0 0 64 64"><ellipse cx="22" cy="45" rx="6" ry="4" fill="#65A30D" stroke="#1E1B2E" stroke-width="2"/><ellipse cx="42" cy="45" rx="6" ry="4" fill="#65A30D" stroke="#1E1B2E" stroke-width="2"/><circle cx="51" cy="37" r="6" fill="#84CC16" stroke="#1E1B2E" stroke-width="2"/><circle cx="53" cy="35" r="1.5" fill="#1E1B2E"/><path d="M14,42 C14,22 48,22 48,42 Z" fill="#854D0E" stroke="#1E1B2E" stroke-width="2.5"/><path d="M22,42 L26,29 L36,29 L40,42" fill="none" stroke="#FDE047" stroke-width="2"/></svg>`,
+      pine: `<svg class="token-svg" viewBox="0 0 64 64"><rect x="28" y="42" width="8" height="16" rx="2" fill="#78350F" stroke="#1E1B2E" stroke-width="2.2"/><ellipse cx="32" cy="28" rx="20" ry="14" fill="#15803D" stroke="#1E1B2E" stroke-width="2.4"/><ellipse cx="26" cy="22" rx="12" ry="9" fill="#22C55E"/><ellipse cx="38" cy="24" rx="11" ry="8" fill="#16A34A"/></svg>`,
+      sudokuGrid: `<svg class="svg-ico-lg" viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="8" fill="#FFF" stroke="#1E1B2E" stroke-width="3"/><line x1="17" y1="4" x2="17" y2="44" stroke="#1E1B2E" stroke-width="2.5"/><line x1="31" y1="4" x2="31" y2="44" stroke="#1E1B2E" stroke-width="2.5"/><line x1="4" y1="17" x2="44" y2="17" stroke="#1E1B2E" stroke-width="2.5"/><line x1="4" y1="31" x2="44" y2="31" stroke="#1E1B2E" stroke-width="2.5"/><text x="10.5" y="14" text-anchor="middle" font-family="Bungee" font-size="10" fill="#0369A1">1</text><text x="24" y="28" text-anchor="middle" font-family="Bungee" font-size="10" fill="#E11D48">4</text><text x="37.5" y="41" text-anchor="middle" font-family="Bungee" font-size="10" fill="#15803D">9</text></svg>`,
+      acorn: `<svg class="svg-ico" viewBox="0 0 32 32"><path d="M8,14 C8,24 13,29 16,30 C19,29 24,24 24,14 Z" fill="#D97706" stroke="#1E1B2E" stroke-width="2"/><path d="M6,14 C6,8 26,8 26,14 Z" fill="#78350F" stroke="#1E1B2E" stroke-width="2"/><line x1="16" y1="4" x2="16" y2="9" stroke="#FEF08A" stroke-width="2.5" stroke-linecap="round"/></svg>`
+    };
+
+    const HUELVA_SVGS = ['', SVG_ART.flamingo, SVG_ART.strawberry, SVG_ART.tortoise, SVG_ART.pine];
+
     const MAX_LEVELS_PER_COURSE = 500;
     const LEVELS = {
       lince: [
-        { id: '4', label: '5 años · Infantil', sub: '4×4 (4 regiones)', size: 4 },
-        { id: '5', label: '1º - 2º Primaria', sub: '5×5 (5 regiones)', size: 5 },
-        { id: '6', label: '3º - 4º Primaria', sub: '6×6 (6 regiones)', size: 6 },
-        { id: '8', label: '5º - 6º Primaria', sub: '8×8 (8 regiones)', size: 8 },
-        { id: '10', label: 'Desafío Doñana', sub: '10×10 (10 regiones)', size: 10 }
+        { id: '4', label: '5 AÑOS · INFANTIL', sub: '4×4', size: 4 },
+        { id: '5', label: '1º - 2º PRIMARIA', sub: '5×5', size: 5 },
+        { id: '6', label: '3º - 4º PRIMARIA', sub: '6×6', size: 6 },
+        { id: '8', label: '5º - 6º PRIMARIA', sub: '8×8', size: 8 },
+        { id: '10', label: 'DESAFIO DOÑANA', sub: '10×10', size: 10 }
       ],
       sudoku: [
-        { id: '4i', label: '5 años · Infantil', sub: '4×4 iconos Huelva', size: 4, icons: true, boxR: 2, boxC: 2 },
-        { id: '4n', label: '1º - 2º Primaria', sub: '4×4 números 1-4', size: 4, icons: false, boxR: 2, boxC: 2 },
-        { id: '6',  label: '3º - 4º Primaria', sub: '6×6 (cajas 2×3)', size: 6, icons: false, boxR: 2, boxC: 3 },
-        { id: '9',  label: '5º - 6º Primaria', sub: '9×9 tradicional', size: 9, icons: false, boxR: 3, boxC: 3 }
+        { id: '4i', label: '5 AÑOS · INFANTIL', sub: '4×4 ICONOS', size: 4, icons: true, boxR: 2, boxC: 2 },
+        { id: '4n', label: '1º - 2º PRIMARIA', sub: '4×4', size: 4, icons: false, boxR: 2, boxC: 2 },
+        { id: '6',  label: '3º - 4º PRIMARIA', sub: '6×6', size: 6, icons: false, boxR: 2, boxC: 3 },
+        { id: '9',  label: '5º - 6º PRIMARIA', sub: '9×9', size: 9, icons: false, boxR: 3, boxC: 3 }
       ]
     };
 
-    const HUELVA_ICONS = ['', '🦩', '🍓', '🐢', '🌲'];
     const REGION_COLORS = ['#FFADAD','#9BF6FF','#FDFFB6','#CAFFBF','#FFD6A5','#BDB2FF','#FFC6FF','#A0C4FF','#E2F0CB','#FFE5B4'];
 
     const JOKES_AND_FACTS = [
-      { tag: '😂 Chiste ProfePerdIA', text: '¿Por qué el libro de mates estaba triste? ¡Porque tenía demasiados problemas! 🤣' },
-      { tag: '🐾 Dato Doñana', text: 'El lince ibérico tiene manchas únicas en su pelaje, ¡como huellas dactilares!' },
-      { tag: '😂 Chiste ProfePerdIA', text: '¿Qué le dice un 0 a un 8? ¡Qué cinturón tan chulo te has puesto! 😄' },
-      { tag: '🦩 Dato Doñana', text: 'Los flamencos nacen grises y se vuelven rosas por los pigmentos de las marismas.' },
-      { tag: '😂 Chiste ProfePerdIA', text: '¿Por qué el flamenco levanta una pata al dormir? ¡Porque si levanta las dos se cae! 🦩' },
-      { tag: '🍓 Dato de Huelva', text: 'Huelva produce más del 90% de los fresones de España.' },
-      { tag: '🌐 Truco Online', text: '¡Usa "Reto Online" para competir con tu clase desde tablets distintas o desde casa!' },
-      { tag: '🔢 Dato Matemático', text: 'Un Sudoku 9×9 tiene más de 6.670 trillones de tableros válidos posibles.' }
+      { tag: 'CHISTE PROFEPERDIA', text: '¿Por qué el libro de mates estaba triste? ¡Porque tenía demasiados problemas!' },
+      { tag: 'DATO DOÑANA', text: 'El lince ibérico tiene manchas únicas en su pelaje, como nuestras huellas dactilares.' },
+      { tag: 'CHISTE PROFEPERDIA', text: '¿Qué le dice un 0 a un 8? ¡Qué cinturón tan chulo te has puesto!' },
+      { tag: 'DATO DOÑANA', text: 'Los flamencos nacen grises y se vuelven rosas por las algas y crustáceos de las marismas.' },
+      { tag: 'DATO HUELVA', text: 'Huelva produce más del 90% de los fresones de España.' },
+      { tag: 'MODO ONLINE', text: 'Crea una sala en ONLINE y compite por el mejor tiempo desde casa o clase.' }
     ];
 
     const CURRICULUM_DATA = {
@@ -1215,17 +1100,13 @@
       duel: { active: false, p1: 'Jugador 1', p2: 'Jugador 2', turn: 1, p1Time: null, p1Hints: 0 }
     };
 
-    /* 4D Intro Parallax & Live Doñana Background */
+    /* Intro Parallax & Live Background */
     const introScene = document.getElementById('intro-scene');
     window.addEventListener('mousemove', e => {
       if (document.getElementById('intro-4d').classList.contains('hidden')) return;
       introScene.style.transform = `rotateX(${((e.clientY/window.innerHeight)-0.5)*-16}deg) rotateY(${((e.clientX/window.innerWidth)-0.5)*20}deg)`;
     });
-
-    function enterGameWorld() {
-      document.getElementById('intro-4d').classList.add('hidden');
-      sfxWin();
-    }
+    function enterGameWorld() { document.getElementById('intro-4d').classList.add('hidden'); sfxWin(); }
 
     (function initLiveBg() {
       const c = document.getElementById('bg-canvas'), ctx = c.getContext('2d');
@@ -1236,11 +1117,7 @@
       function loop() {
         ctx.clearRect(0, 0, w, h);
         ctx.fillStyle = 'rgba(255,255,255,0.28)';
-        clouds.forEach(cl => {
-          cl.x += cl.vx; if (cl.x - cl.r*2 > w) cl.x = -cl.r*2;
-          ctx.beginPath(); ctx.arc(cl.x, cl.y, cl.r, 0, Math.PI*2); ctx.arc(cl.x+cl.r*0.8, cl.y+5, cl.r*0.75, 0, Math.PI*2); ctx.fill();
-        });
-        // Silhouette pine hills at bottom
+        clouds.forEach(cl => { cl.x += cl.vx; if (cl.x - cl.r*2 > w) cl.x = -cl.r*2; ctx.beginPath(); ctx.arc(cl.x, cl.y, cl.r, 0, Math.PI*2); ctx.arc(cl.x+cl.r*0.8, cl.y+5, cl.r*0.75, 0, Math.PI*2); ctx.fill(); });
         ctx.fillStyle = 'rgba(20, 83, 45, 0.35)';
         ctx.beginPath(); ctx.moveTo(0, h); ctx.quadraticCurveTo(w*0.25, h-90, w*0.55, h-35); ctx.quadraticCurveTo(w*0.82, h-95, w, h-40); ctx.lineTo(w, h); ctx.fill();
         requestAnimationFrame(loop);
@@ -1248,7 +1125,7 @@
       loop();
     })();
 
-    /* Walking Lynx Companion */
+    /* Walking Lynx */
     let lynxPos = 0;
     function profeSpeakNow(customTag = null, customText = null) {
       const item = JOKES_AND_FACTS[state.factIdx % JOKES_AND_FACTS.length];
@@ -1257,57 +1134,39 @@
       document.getElementById('profe-text').textContent = customText || item.text;
       if (!customText) sfxToken();
     }
-
     setInterval(() => {
-      const comp = document.getElementById('profe-companion');
-      const av = document.getElementById('profe-avatar');
-      const svg = document.getElementById('companion-lynx-svg');
+      const comp = document.getElementById('profe-companion'), av = document.getElementById('profe-avatar'), svg = document.getElementById('companion-lynx-svg');
       if (window.innerWidth > 680) {
-        const nextPos = (lynxPos + 1) % 3;
-        const maxLeft = Math.max(16, window.innerWidth - 430);
-        const coords = [16, Math.floor(maxLeft * 0.48), maxLeft];
+        const nextPos = (lynxPos + 1) % 3, maxLeft = Math.max(16, window.innerWidth - 430), coords = [16, Math.floor(maxLeft*0.48), maxLeft];
         av.classList.toggle('flip-left', coords[nextPos] < coords[lynxPos]);
-        svg.classList.remove('lynx-paused');
-        comp.style.left = coords[nextPos] + 'px';
-        lynxPos = nextPos;
+        svg.classList.remove('lynx-paused'); comp.style.left = coords[nextPos] + 'px'; lynxPos = nextPos;
         setTimeout(() => svg.classList.add('lynx-paused'), 4900);
       }
       profeSpeakNow();
     }, 10500);
 
-    /* Dropdown Aula Virtual */
-    function toggleAulaDropdown(e) {
-      e.stopPropagation();
-      document.getElementById('aula-dropdown').classList.toggle('open');
-    }
+    /* Aula Dropdown */
+    function toggleAulaDropdown(e) { e.stopPropagation(); document.getElementById('aula-dropdown').classList.toggle('open'); }
     function closeAulaDropdown() { document.getElementById('aula-dropdown').classList.remove('open'); }
-    document.addEventListener('click', e => {
-      if (!e.target.closest('.dropdown')) closeAulaDropdown();
-    });
+    document.addEventListener('click', e => { if (!e.target.closest('.dropdown')) closeAulaDropdown(); });
     function syncLevelFromAula() {
-      const val = document.getElementById('aula-level-select').value;
-      const [m, lv] = val.split(':');
+      const [m, lv] = document.getElementById('aula-level-select').value.split(':');
       state.mode = m; state.levelId = lv;
       document.getElementById('mode-lince').classList.toggle('selected', m === 'lince');
       document.getElementById('mode-sudoku').classList.toggle('selected', m === 'sudoku');
-      renderLevels();
-      showToast('🏫 Nivel actualizado desde Aula Virtual');
+      renderLevels(); showToast('NIVEL ACTUALIZADO');
     }
     function populateAulaLevelSelect() {
-      const sel = document.getElementById('aula-level-select');
-      sel.innerHTML = '';
-      ['lince','sudoku'].forEach(m => {
-        LEVELS[m].forEach(lv => {
-          const opt = document.createElement('option');
-          opt.value = `${m}:${lv.id}`;
-          opt.textContent = `${m === 'lince' ? 'LinceDoku' : 'Sudoku'} · ${lv.label}`;
-          if (m === state.mode && lv.id === state.levelId) opt.selected = true;
-          sel.appendChild(opt);
-        });
-      });
+      const sel = document.getElementById('aula-level-select'); sel.innerHTML = '';
+      ['lince','sudoku'].forEach(m => LEVELS[m].forEach(lv => {
+        const opt = document.createElement('option'); opt.value = `${m}:${lv.id}`;
+        opt.textContent = `${m==='lince'?'LinceDoku':'Sudoku'} · ${lv.label}`;
+        if (m === state.mode && lv.id === state.levelId) opt.selected = true;
+        sel.appendChild(opt);
+      }));
     }
 
-    /* Audio Fibonacci */
+    /* Audio */
     const audio = { ctx: null, playing: false, timer: null, step: 0, fib: [1,1,2,3,5,8,13,21,34,55], scale: [261.63,293.66,329.63,392,440,523.25,587.33,659.25], delay: null, master: null };
     function initAudio() {
       if (audio.ctx) return;
@@ -1328,8 +1187,8 @@
     }
     function toggleMusic() {
       initAudio(); const btn = document.getElementById('btn-music');
-      if (audio.playing) { audio.playing = false; clearInterval(audio.timer); btn.textContent = '🎵 Música: OFF'; }
-      else { audio.playing = true; btn.textContent = '🎵 Música: ON'; audio.timer = setInterval(() => {
+      if (audio.playing) { audio.playing = false; clearInterval(audio.timer); btn.textContent = 'MUSICA: OFF'; }
+      else { audio.playing = true; btn.textContent = 'MUSICA: ON'; audio.timer = setInterval(() => {
         const f = audio.fib[audio.step % audio.fib.length];
         playWarmNote(audio.scale[(f + audio.step) % audio.scale.length], 1.2, 0.15, true);
         audio.step++;
@@ -1400,12 +1259,9 @@
       return { puzzle, solution };
     }
 
-    /* Online Multi-device Room System */
+    /* Online Rooms */
     let currentRoomCode = 'DON-482';
-    function generateNewRoomCode() {
-      currentRoomCode = 'DON-' + Math.floor(100 + Math.random() * 900);
-      document.getElementById('online-room-code').textContent = currentRoomCode;
-    }
+    function generateNewRoomCode() { currentRoomCode = 'DON-' + Math.floor(100 + Math.random()*900); document.getElementById('online-room-code').textContent = currentRoomCode; }
     function buildChallengeUrl(seed, challenger = '', targetTime = null) {
       const base = window.location.origin === 'null' ? window.location.href.split('?')[0] : (window.location.origin + window.location.pathname);
       let url = `${base}?modo=${encodeURIComponent(state.mode)}&nivel=${encodeURIComponent(state.levelId)}&seed=${encodeURIComponent(seed)}&sala=${encodeURIComponent(seed)}`;
@@ -1414,30 +1270,19 @@
       return url;
     }
     function copyOnlineRoomLink() {
-      const name = document.getElementById('input-student').value.trim() || 'Un compañero';
-      const url = buildChallengeUrl(currentRoomCode, name);
-      if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => showToast('🔗 Enlace de Sala Online copiado'));
+      const url = buildChallengeUrl(currentRoomCode, document.getElementById('input-student').value.trim() || 'Retador');
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => showToast('ENLACE COPIADO'));
       else prompt('Comparte este enlace:', url);
     }
-    function startCreatedOnlineRoom() {
-      closeModal('modal-online');
-      state.online = { active: true, room: currentRoomCode, challenger: document.getElementById('input-student').value.trim() || 'Tú', targetTime: null };
-      startGame({ seed: currentRoomCode });
-    }
+    function startCreatedOnlineRoom() { closeModal('modal-online'); state.online = { active: true, room: currentRoomCode, challenger: document.getElementById('input-student').value.trim() || 'Tú', targetTime: null }; startGame({ seed: currentRoomCode }); }
     function joinOnlineRoom() {
       const code = document.getElementById('join-room-input').value.trim().toUpperCase();
-      if (!code) return showToast('Escribe un código de sala (ej. DON-482)');
-      closeModal('modal-online');
-      state.online = { active: true, room: code, challenger: 'Sala ' + code, targetTime: null };
-      startGame({ seed: code });
+      if (!code) return showToast('ESCRIBE UN CODIGO');
+      closeModal('modal-online'); state.online = { active: true, room: code, challenger: 'Sala ' + code, targetTime: null }; startGame({ seed: code });
     }
 
     /* Navigation & Game */
-    function showView(v) {
-      document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
-      document.getElementById('view-' + v).classList.add('active');
-      if (v === 'home') stopTimer();
-    }
+    function showView(v) { document.querySelectorAll('.view').forEach(x => x.classList.remove('active')); document.getElementById('view-' + v).classList.add('active'); if (v === 'home') stopTimer(); }
     function selectMode(m) {
       state.mode = m;
       document.getElementById('mode-lince').classList.toggle('selected', m === 'lince');
@@ -1474,17 +1319,17 @@
       const ob = document.getElementById('online-banner');
       if (state.online.active) {
         ob.classList.add('active');
-        document.getElementById('online-banner-title').textContent = `🌐 Sala Online: ${state.online.room}`;
+        document.getElementById('online-banner-title').textContent = `SALA ONLINE: ${state.online.room}`;
         document.getElementById('online-banner-sub').textContent = state.online.targetTime !== null
           ? `Reto de ${state.online.challenger} · Tiempo a batir: ${formatTime(state.online.targetTime)}`
-          : `Comparte el código ${state.online.room} para jugar el mismo tablero en otra tablet.`;
+          : `Comparte el código ${state.online.room} para retar a tus compañeros.`;
       } else ob.classList.remove('active');
 
-      document.getElementById('pill-mode').textContent = (state.mode==='lince'?'🐾 LinceDoku ':'🔢 Sudoku ') + cfg.label + (state.levelNumber?` #${state.levelNumber}`:'');
+      document.getElementById('pill-mode').textContent = (state.mode==='lince'?'LINCEDOKU ':'SUDOKU ') + cfg.sub + (state.levelNumber?` #${state.levelNumber}`:'');
       document.getElementById('seed-display').textContent = state.seed;
       document.getElementById('bank-progress-display').textContent = state.levelNumber
-        ? `Nivel #${state.levelNumber} de ${MAX_LEVELS_PER_COURSE} · Completados: ${getCompletedSet(state.mode, state.levelId).size}`
-        : `Sala / Reto: ${state.seed}`;
+        ? `Nivel #${state.levelNumber} / ${MAX_LEVELS_PER_COURSE} · Hechos: ${getCompletedSet(state.mode, state.levelId).size}`
+        : `Reto: ${state.seed}`;
       document.getElementById('hints-display').textContent = '0';
       document.getElementById('token-card').style.display = state.mode === 'lince' ? 'block' : 'none';
       updateBestDisplay();
@@ -1493,25 +1338,23 @@
         const { regions, solution } = generateLinceBoard(cfg.size, state.seed);
         state.regions = regions; state.solution = solution;
         state.linceGrid = Array.from({ length: cfg.size }, () => Array(cfg.size).fill(0));
-        document.getElementById('rules-strip').textContent = '🐾 1 guardián por fila, columna y color. ¡No pueden tocarse ni en diagonal!';
       } else {
         const { puzzle, solution } = generateSudokuBoard(cfg, state.seed);
         state.sudokuInitial = puzzle.map(r=>r.slice()); state.sudokuGrid = puzzle.map(r=>r.slice()); state.solution = solution;
-        document.getElementById('rules-strip').textContent = cfg.icons ? '🦩 Sin repetir 🦩, 🍓, 🐢 ni 🌲 en fila, columna o caja.' : `🔢 Del 1 al ${cfg.size} sin repetir en fila, columna ni caja.`;
       }
       showView('game'); renderBoard(); renderControls(); startTimer();
     }
 
     function resetBoard() { state.won=false; state.selectedCell=null; if(state.mode==='lince') state.linceGrid=Array.from({length:state.size},()=>Array(state.size).fill(0)); else state.sudokuGrid=state.sudokuInitial.map(r=>r.slice()); renderBoard(); }
     function newRandomBoard() { startGame({ levelNum: state.levelNumber ? (state.levelNumber%MAX_LEVELS_PER_COURSE)+1 : getNextUncompletedLevel(state.mode, state.levelId) }); }
-    function jumpToLevelNumber() { const v=parseInt(document.getElementById('jump-level-input').value,10); if(isNaN(v)||v<1||v>MAX_LEVELS_PER_COURSE) return showToast('Nivel de 1 a 500'); startGame({ levelNum: v }); }
+    function jumpToLevelNumber() { const v=parseInt(document.getElementById('jump-level-input').value,10); if(isNaN(v)||v<1||v>MAX_LEVELS_PER_COURSE) return showToast('NIVEL DE 1 A 500'); startGame({ levelNum: v }); }
 
     function renderBoard() {
       const boardEl = document.getElementById('board'), n = state.size;
       boardEl.style.gridTemplateColumns = `repeat(${n}, 1fr)`; boardEl.innerHTML = '';
-      const fs = n<=4?'1.8rem':n<=6?'1.35rem':n<=8?'1.1rem':'0.9rem';
+      const fs = n<=4?'1.75rem':n<=6?'1.35rem':n<=8?'1.1rem':'0.9rem';
       if (state.mode === 'lince') {
-        const cf = validateLince(), emoji = state.linceToken==='lynx'?'🐱':'🦩';
+        const cf = validateLince(), art = state.linceToken==='lynx' ? SVG_ART.lynx : SVG_ART.flamingo;
         for (let r=0;r<n;r++) for (let c=0;c<n;c++) {
           const cell = document.createElement('div'); cell.className = 'cell';
           cell.style.backgroundColor = REGION_COLORS[state.regions[r][c]%REGION_COLORS.length]; cell.style.fontSize = fs;
@@ -1520,13 +1363,13 @@
           if(c===0||state.regions[r][c-1]!==state.regions[r][c]) cell.classList.add('reg-left');
           if(c===n-1||state.regions[r][c+1]!==state.regions[r][c]) cell.classList.add('reg-right');
           if(state.linceGrid[r][c]===1) cell.innerHTML='<span class="x-mark">✕</span>';
-          else if(state.linceGrid[r][c]===2) cell.innerHTML=`<span class="token-mark">${emoji}</span>`;
+          else if(state.linceGrid[r][c]===2) cell.innerHTML = art;
           if(cf.cells.has(`${r},${c}`)) cell.classList.add('conflict');
           cell.onclick = () => handleLinceClick(r,c); boardEl.appendChild(cell);
         }
-        if(cf.message) setFeedback('⚠️ '+cf.message, false);
-        else if(cf.count===n && !state.won) { setFeedback('✨ ¡COMPLETADO!', true); handleVictory(); }
-        else setFeedback(`Colocados: ${cf.count} / ${n}`, true);
+        if(cf.message) setFeedback(cf.message, false);
+        else if(cf.count===n && !state.won) { setFeedback('NIVEL COMPLETADO', true); handleVictory(); }
+        else setFeedback(`COLOCADOS: ${cf.count} / ${n}`, true);
       } else {
         const cfg = getLevelConfig(), cf = validateSudoku(), sel = state.selectedCell, selV = sel?state.sudokuGrid[sel.r][sel.c]:0;
         for (let r=0;r<n;r++) for (let c=0;c<n;c++) {
@@ -1542,32 +1385,39 @@
             if(selV!==0&&v===selV&&!(r===sel.r&&c===sel.c)) cell.classList.add('sudoku-same');
           }
           if(cf.cells.has(`${r},${c}`)) cell.classList.add('conflict');
-          if(v!==0) cell.textContent = cfg.icons ? HUELVA_ICONS[v] : String(v);
+          if(v!==0) {
+            if (cfg.icons) cell.innerHTML = HUELVA_SVGS[v];
+            else cell.textContent = String(v);
+          }
           cell.onclick = () => { state.selectedCell={r,c}; renderBoard(); }; boardEl.appendChild(cell);
         }
-        if(cf.message) setFeedback('⚠️ '+cf.message, false);
-        else if(cf.filled===n*n && !state.won) { setFeedback('✨ ¡SUDOKU COMPLETADO!', true); handleVictory(); }
-        else setFeedback(`Completadas: ${cf.filled} / ${n*n}`, true);
+        if(cf.message) setFeedback(cf.message, false);
+        else if(cf.filled===n*n && !state.won) { setFeedback('SUDOKU COMPLETADO', true); handleVictory(); }
+        else setFeedback(`COMPLETADAS: ${cf.filled} / ${n*n}`, true);
       }
     }
 
     function renderControls() {
       const box = document.getElementById('board-controls'); box.innerHTML = '';
       if (state.mode === 'lince') {
-        const e = state.linceToken==='lynx'?'🐱':'🦩';
         box.innerHTML = `<div class="lince-tool-bar">
-          <button class="tool-btn ${state.linceTool==='cycle'?'active':''}" onclick="state.linceTool='cycle';renderControls()">👆 Rápido (X→${e})</button>
-          <button class="tool-btn ${state.linceTool==='token'?'active':''}" onclick="state.linceTool='token';renderControls()">${e} Ficha</button>
-          <button class="tool-btn ${state.linceTool==='x'?'active':''}" onclick="state.linceTool='x';renderControls()">✕ Poner X</button>
+          <button class="tool-btn ${state.linceTool==='cycle'?'active':''}" onclick="state.linceTool='cycle';renderControls()">RAPIDO</button>
+          <button class="tool-btn ${state.linceTool==='token'?'active':''}" onclick="state.linceTool='token';renderControls()">FICHA</button>
+          <button class="tool-btn ${state.linceTool==='x'?'active':''}" onclick="state.linceTool='x';renderControls()">PONER X</button>
         </div>`;
       } else {
         const cfg = getLevelConfig(), kp = document.createElement('div'); kp.className = 'keypad';
-        for (let v=1;v<=cfg.size;v++) { const b=document.createElement('button'); b.className='key-btn'; b.textContent=cfg.icons?HUELVA_ICONS[v]:String(v); b.onclick=()=>inputSudokuValue(v); kp.appendChild(b); }
+        for (let v=1;v<=cfg.size;v++) {
+          const b=document.createElement('button'); b.className='key-btn';
+          if (cfg.icons) b.innerHTML = `<span style="width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;">${HUELVA_SVGS[v]}</span>`;
+          else b.textContent = String(v);
+          b.onclick=()=>inputSudokuValue(v); kp.appendChild(b);
+        }
         const del = document.createElement('button'); del.className='key-btn erase'; del.textContent='⌫'; del.onclick=()=>inputSudokuValue(0); kp.appendChild(del);
         box.appendChild(kp);
       }
     }
-    function setLinceToken(t) { state.linceToken=t; document.getElementById('tok-lynx').classList.toggle('active',t==='lynx'); document.getElementById('tok-flamingo').classList.toggle('active',t==='flamingo'); renderBoard(); renderControls(); }
+    function setLinceToken(t) { state.linceToken=t; document.getElementById('tok-lynx').classList.toggle('active',t==='lynx'); document.getElementById('tok-flamingo').classList.toggle('active',t==='flamingo'); renderBoard(); }
     function handleLinceClick(r,c) { if(state.won) return; const cur=state.linceGrid[r][c]; const nxt=state.linceTool==='cycle'?(cur+1)%3:(state.linceTool==='token'?(cur===2?0:2):(cur===1?0:1)); state.linceGrid[r][c]=nxt; if(nxt===2) sfxToken(); else if(nxt===1) sfxX(); if(nxt===2&&validateLince().cells.size>0){state.errorsCount++;sfxError();} renderBoard(); }
     function inputSudokuValue(v) { if(state.won||!state.selectedCell) return; const {r,c}=state.selectedCell; if(state.sudokuInitial[r][c]!==0) return; state.sudokuGrid[r][c]=v; if(v!==0) sfxToken(); else sfxX(); if(v!==0&&validateSudoku().cells.has(`${r},${c}`)){state.errorsCount++;sfxError();} renderBoard(); }
 
@@ -1576,10 +1426,10 @@
       for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(state.linceGrid[r][c]===2) tok.push({r,c,reg:state.regions[r][c]});
       for(let i=0;i<tok.length;i++) for(let j=i+1;j<tok.length;j++) {
         const a=tok[i], b=tok[j];
-        if(a.r===b.r){cf.add(`${a.r},${a.c}`);cf.add(`${b.r},${b.c}`);msg='Coinciden en fila.';}
-        else if(a.c===b.c){cf.add(`${a.r},${a.c}`);cf.add(`${b.r},${b.c}`);msg='Coinciden en columna.';}
-        else if(a.reg===b.reg){cf.add(`${a.r},${a.c}`);cf.add(`${b.r},${b.c}`);msg='Misma región de color.';}
-        else if(Math.abs(a.r-b.r)<=1&&Math.abs(a.c-b.c)<=1){cf.add(`${a.r},${a.c}`);cf.add(`${b.r},${b.c}`);msg='Se tocan en diagonal.';}
+        if(a.r===b.r){cf.add(`${a.r},${a.c}`);cf.add(`${b.r},${b.c}`);msg='COINCIDEN EN FILA';}
+        else if(a.c===b.c){cf.add(`${a.r},${a.c}`);cf.add(`${b.r},${b.c}`);msg='COINCIDEN EN COLUMNA';}
+        else if(a.reg===b.reg){cf.add(`${a.r},${a.c}`);cf.add(`${b.r},${b.c}`);msg='MISMA REGION DE COLOR';}
+        else if(Math.abs(a.r-b.r)<=1&&Math.abs(a.c-b.c)<=1){cf.add(`${a.r},${a.c}`);cf.add(`${b.r},${b.c}`);msg='SE TOCAN EN DIAGONAL';}
       }
       return { cells: cf, message: msg, count: tok.length };
     }
@@ -1587,9 +1437,9 @@
       const n=state.size, cfg=getLevelConfig(), cf=new Set(); let filled=0, msg='';
       for(let r=0;r<n;r++) for(let c=0;c<n;c++) {
         const v=state.sudokuGrid[r][c]; if(!v) continue; filled++;
-        for(let i=0;i<n;i++) { if(i!==c&&state.sudokuGrid[r][i]===v){cf.add(`${r},${c}`);cf.add(`${r},${i}`);msg='Repetido en fila.';} if(i!==r&&state.sudokuGrid[i][c]===v){cf.add(`${r},${c}`);cf.add(`${i},${c}`);msg='Repetido en columna.';} }
+        for(let i=0;i<n;i++) { if(i!==c&&state.sudokuGrid[r][i]===v){cf.add(`${r},${c}`);cf.add(`${r},${i}`);msg='REPETIDO EN FILA';} if(i!==r&&state.sudokuGrid[i][c]===v){cf.add(`${r},${c}`);cf.add(`${i},${c}`);msg='REPETIDO EN COLUMNA';} }
         const br=Math.floor(r/cfg.boxR)*cfg.boxR, bc=Math.floor(c/cfg.boxC)*cfg.boxC;
-        for(let dr=0;dr<cfg.boxR;dr++) for(let dc=0;dc<cfg.boxC;dc++){ const rr=br+dr, cc=bc+dc; if((rr!==r||cc!==c)&&state.sudokuGrid[rr][cc]===v){cf.add(`${r},${c}`);cf.add(`${rr},${cc}`);msg='Repetido en caja.';} }
+        for(let dr=0;dr<cfg.boxR;dr++) for(let dc=0;dc<cfg.boxC;dc++){ const rr=br+dr, cc=bc+dc; if((rr!==r||cc!==c)&&state.sudokuGrid[rr][cc]===v){cf.add(`${r},${c}`);cf.add(`${rr},${cc}`);msg='REPETIDO EN CAJA';} }
       }
       return { cells: cf, filled, message: msg };
     }
@@ -1605,7 +1455,7 @@
     function stopTimer() { if(state.timerHandle) clearInterval(state.timerHandle); state.timerHandle=null; }
     function formatTime(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
     function getBestKey() { return `donanadoku_best_${state.mode}_${state.levelId}`; }
-    function updateBestDisplay() { const b=localStorage.getItem(getBestKey()); document.getElementById('pill-best').textContent=b?`🏆 ${formatTime(Number(b))}`:'🏆 --'; }
+    function updateBestDisplay() { const b=localStorage.getItem(getBestKey()); document.getElementById('pill-best').textContent=b?`BEST: ${formatTime(Number(b))}`:'BEST: --'; }
     function addAcorns(n) { const cur=Number(localStorage.getItem('donanadoku_acorns')||0)+n; localStorage.setItem('donanadoku_acorns',String(cur)); document.getElementById('acorn-count').textContent=cur; }
 
     function handleVictory() {
@@ -1622,28 +1472,26 @@
       if (state.online.active && state.online.targetTime !== null) {
         cmp.style.display = 'block';
         cmp.textContent = state.timerSec < state.online.targetTime
-          ? `🏆 ¡Has batido el tiempo de ${state.online.challenger} (${formatTime(state.online.targetTime)})!`
-          : `⏱️ ${state.online.challenger} hizo ${formatTime(state.online.targetTime)}. ¡Envíale una revancha!`;
+          ? `Has batido el tiempo de ${state.online.challenger} (${formatTime(state.online.targetTime)})`
+          : `${state.online.challenger} hizo ${formatTime(state.online.targetTime)}. Envíale revancha.`;
       } else cmp.style.display = 'none';
 
-      document.getElementById('win-title').textContent = '🎉 ¡NIVEL SUPERADO!';
-      document.getElementById('win-stars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3-stars);
-      document.getElementById('win-summary').innerHTML = `Tiempo: <strong>${formatTime(state.timerSec)}</strong> · +${stars*10} 🌰`;
+      document.getElementById('win-stars').textContent = '★'.repeat(stars) + '☆'.repeat(3-stars);
+      document.getElementById('win-summary').innerHTML = `TIEMPO: <strong>${formatTime(state.timerSec)}</strong> · +${stars*10} BELLOTAS`;
       document.getElementById('win-actions').innerHTML = `
-        <button class="btn btn-primary" onclick="closeModal('modal-win'); newRandomBoard();">⏭️ Siguiente</button>
-        <button class="btn btn-sky" onclick="shareActiveBoard(true)">🌐 Retar con mi tiempo</button>
-        <button class="btn" onclick="closeModal('modal-win')">Cerrar</button>`;
+        <button class="btn btn-primary" onclick="closeModal('modal-win'); newRandomBoard();">SIGUIENTE</button>
+        <button class="btn btn-sky" onclick="shareActiveBoard(true)">RETAR ONLINE</button>
+        <button class="btn" onclick="closeModal('modal-win')">CERRAR</button>`;
       openModal('modal-win');
     }
 
     function shareActiveBoard(withMyTime = false) {
       const name = document.getElementById('input-student').value.trim() || 'Tu compañero';
       const url = buildChallengeUrl(state.seed, name, withMyTime ? state.timerSec : null);
-      if (navigator.share) navigator.share({ title: 'Reto DoñanaDoku', text: `¡Supérame en DoñanaDoku!`, url }).catch(() => {});
-      else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => showToast('🔗 Enlace del reto copiado'));
+      if (navigator.share) navigator.share({ title: 'Reto DoñanaDoku', text: '¡Supérame en DoñanaDoku!', url }).catch(() => {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => showToast('ENLACE COPIADO'));
       else prompt('Comparte este enlace:', url);
     }
-
     function launchDuel() { closeModal('modal-duel'); startGame({ seed: 'DUELO-' + Math.floor(100+Math.random()*900), duel: true }); }
 
     function checkUrlParams() {
@@ -1677,13 +1525,13 @@
       window.print();
     }
     function sendClassroomLog() {
-      const log = getClassroomLog(); if (!log.length) return showToast('Sin registros');
+      const log = getClassroomLog(); if (!log.length) return showToast('SIN REGISTROS');
       const body = log.slice(0,30).map(r=>`- ${r.date} | ${r.student} (${r.group}) | ${r.activity} | ${r.time} | ${r.level}`).join('\n');
       if (navigator.share) navigator.share({ title: 'Registro ProferPerdIA', text: body }).catch(()=>{});
       else window.location.href = `mailto:?subject=Registro%20ProferPerdIA&body=${encodeURIComponent(body)}`;
     }
     function exportClassroomCSV() {
-      const log = getClassroomLog(); if (!log.length) return showToast('Sin registros');
+      const log = getClassroomLog(); if (!log.length) return showToast('SIN REGISTROS');
       const csv = 'Fecha;Alumno;Clase;Actividad;Tiempo;Pistas;Desempeno\n' + log.map(r=>`${r.date};"${r.student}";"${r.group}";"${r.activity}";${r.time};${r.hints};${r.level}`).join('\n');
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8;'})); a.download = 'registro_aula.csv'; a.click();
     }
@@ -1715,6 +1563,10 @@
       else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') inputSudokuValue(0);
     });
 
+    /* Inject Realistic SVG Icons into HUD & Mode Cards */
+    document.getElementById('ico-acorn-hud').innerHTML = SVG_ART.acorn;
+    document.getElementById('ico-mode-lince').innerHTML = `<span style="width:42px;height:42px;display:inline-flex;">${SVG_ART.lynx}</span>`;
+    document.getElementById('ico-mode-sudoku').innerHTML = SVG_ART.sudokuGrid;
     document.getElementById('acorn-count').textContent = localStorage.getItem('donanadoku_acorns') || '0';
     renderLevels();
     populateAulaLevelSelect();
