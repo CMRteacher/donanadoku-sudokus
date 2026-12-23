@@ -913,6 +913,7 @@
     </div>
 
     <div class="hud-right">
+      <span class="acorn-pill" title="Visitas totales a la web">VISITAS: <span id="visit-count">...</span></span>
       <span class="acorn-pill" title="Bellotas">
         <span id="ico-acorn-hud"></span> <span id="acorn-count">0</span>
       </span>
@@ -1302,10 +1303,10 @@
 
   <div id="toast"></div>
   <div id="print-report"></div>
-  <!-- Royalty-free Orchestral Adventure Soundtrack (Kevin MacLeod, incompetech.com, CC BY 4.0) -->
-  <audio id="bgm-audio" loop preload="none" crossorigin="anonymous">
-    <source src="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Call%20to%20Adventure.mp3" type="audio/mpeg" />
-    <source src="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Heroic%20Age.mp3" type="audio/mpeg" />
+  <!-- CC0 Public Domain Orchestral Adventure Music (no copyright, open license) -->
+  <audio id="bgm-audio" loop preload="none">
+    <source src="https://opengameart.org/sites/default/files/audio_preview/Heroic%20Demise%20%28New%29.mp3.ogg" type="audio/ogg" />
+    <source src="https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9e/Adventure_Theme.ogg/Adventure_Theme.ogg.mp3" type="audio/mpeg" />
   </audio>
 
   <script>
@@ -2172,6 +2173,25 @@
       if (e.key >= '1' && e.key <= String(state.size)) inputSudokuValue(Number(e.key));
       else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') inputSudokuValue(0);
     });
+
+    /* Persistent Global Visitor Counter (CounterAPI + localStorage backup) */
+    (function initVisitorCounter() {
+      const el = document.getElementById('visit-count');
+      const cached = Number(localStorage.getItem('donanadoku_visits_cache') || 0);
+      if (cached > 0) el.textContent = cached.toLocaleString('es-ES');
+      fetch('https://api.counterapi.dev/v1/profeperdia-donanadoku/visits/up')
+        .then(r => r.ok ? r.json() : Promise.reject())
+        .then(data => {
+          const count = Number(data.count || cached + 1);
+          localStorage.setItem('donanadoku_visits_cache', String(count));
+          el.textContent = count.toLocaleString('es-ES');
+        })
+        .catch(() => {
+          const next = cached + 1;
+          localStorage.setItem('donanadoku_visits_cache', String(next));
+          el.textContent = next.toLocaleString('es-ES');
+        });
+    })();
 
     /* Inject Realistic SVG Icons into HUD & Mode Cards */
     document.getElementById('ico-acorn-hud').innerHTML = SVG_ART.acorn;
