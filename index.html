@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1E1B2E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DoñanaDoku" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="logo.png" />
   <title>ProferPerdIA · DoñanaDoku & Sudokus</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -860,6 +866,9 @@
         <span id="ico-acorn-hud"></span> <span id="acorn-count">0</span>
       </span>
       <button id="btn-music" class="btn btn-sm btn-dark" onclick="toggleMusic()">MUSICA: OFF</button>
+      <button class="btn btn-sm btn-primary" onclick="openModal('modal-howto')">COMO SE JUEGA</button>
+      <button id="btn-fullscreen" class="btn btn-sm btn-dark" onclick="toggleFullscreen()" title="Pantalla completa (PDI / Móvil)">PANTALLA COMPLETA</button>
+      <button class="btn btn-sm btn-coral" onclick="installOrDownloadApp()" title="Instalar en móvil o descargar para PDI">DESCARGAR APP</button>
       <button class="btn btn-sm btn-sky" onclick="openModal('modal-online')">ONLINE</button>
 
       <div class="dropdown">
@@ -966,6 +975,7 @@
           <span class="stat-pill" id="pill-best">BEST: --</span>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-sky" onclick="openModal('modal-howto')">REGLAS</button>
           <button class="btn btn-sm btn-amber" onclick="giveHint()">PISTA</button>
           <button class="btn btn-sm" onclick="resetBoard()">REINICIAR</button>
           <button class="btn btn-sm btn-primary" onclick="newRandomBoard()">SIGUIENTE</button>
@@ -1057,27 +1067,75 @@
     </div>
   </div>
 
-  <!-- MODAL: ONLINE -->
-  <div class="modal-backdrop" id="modal-online">
-    <div class="modal">
+  <!-- MODAL: COMO SE JUEGA -->
+  <div class="modal-backdrop" id="modal-howto">
+    <div class="modal" style="max-width:680px;">
       <div class="modal-header">
-        <h3>MODO ONLINE</h3>
+        <h3>¿COMO SE JUEGA?</h3>
+        <button class="close-btn" onclick="closeModal('modal-howto')">✕</button>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <button id="tab-howto-lince" class="btn btn-sm btn-primary" style="flex:1;" onclick="switchHowtoTab('lince')">LINCEDOKU</button>
+        <button id="tab-howto-sudoku" class="btn btn-sm" style="flex:1;" onclick="switchHowtoTab('sudoku')">SUDOKU CLASICO</button>
+      </div>
+      <div id="howto-lince-body" style="background:#FFF; border:2.5px solid #D5C3A5; border-radius:16px; padding:16px; line-height:1.55;">
+        <h4 style="font-family:var(--font-game); margin:0 0 8px; color:var(--emerald-d);">OBJETIVO DE LINCEDOKU</h4>
+        <p style="margin:0 0 10px;">Protege el Parque de Doñana colocando <strong>exactamente 1 guardián (Lince o Flamenco)</strong> en:</p>
+        <ul style="margin:0 0 12px; padding-left:20px;">
+          <li>Cada <strong>fila</strong> horizontal.</li>
+          <li>Cada <strong>columna</strong> vertical.</li>
+          <li>Cada <strong>región de color</strong>.</li>
+        </ul>
+        <div style="background:#FFE4E6; border-left:4px solid var(--coral); padding:10px 12px; border-radius:8px; margin-bottom:12px;">
+          <strong>¡REGLA CLAVE!</strong> Dos linces <strong>NUNCA pueden tocarse</strong> ni en horizontal, ni en vertical, ni en <strong>diagonal</strong>.
+        </div>
+        <h4 style="font-family:var(--font-game); margin:0 0 6px; font-size:0.84rem;">CONTROLES FACILES</h4>
+        <p style="margin:0;">Toca 1 vez una casilla para marcar una <strong>X</strong> (zona vacía), toca 2 veces para colocar el <strong>Lince</strong> y 3 veces para borrar. También puedes usar los botones <em>FICHA</em> y <em>PONER X</em> debajo del tablero.</p>
+      </div>
+      <div id="howto-sudoku-body" style="display:none; background:#FFF; border:2.5px solid #D5C3A5; border-radius:16px; padding:16px; line-height:1.55;">
+        <h4 style="font-family:var(--font-game); margin:0 0 8px; color:var(--sky-d);">OBJETIVO DEL SUDOKU CLASICO</h4>
+        <p style="margin:0 0 10px;">Rellena todas las casillas vacías sin repetir ningún símbolo o número en:</p>
+        <ul style="margin:0 0 12px; padding-left:20px;">
+          <li>La misma <strong>fila</strong> horizontal.</li>
+          <li>La misma <strong>columna</strong> vertical.</li>
+          <li>La misma <strong>caja</strong> (borde grueso: 2×2 en 4×4, 2×3 en 6×6 o 3×3 en 9×9).</li>
+        </ul>
+        <div style="background:#E0F2FE; border-left:4px solid var(--sky); padding:10px 12px; border-radius:8px; margin-bottom:12px;">
+          <strong>NIVEL 5 AÑOS (4×4):</strong> En lugar de números, juega con los 4 iconos ilustrados de Huelva y Doñana: Flamenco, Fresón, Tortuga y Pino.
+        </div>
+        <h4 style="font-family:var(--font-game); margin:0 0 6px; font-size:0.84rem;">CONTROLES FACILES</h4>
+        <p style="margin:0;">Toca cualquier casilla blanca para seleccionarla (se iluminará su fila, columna y caja) y pulsa el número o icono en el teclado inferior (o con el teclado del ordenador).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ONLINE (SIN CODIGO OBLIGATORIO, CON SELECTOR DE NIVEL) -->
+  <div class="modal-backdrop" id="modal-online">
+    <div class="modal" style="max-width:600px;">
+      <div class="modal-header">
+        <h3>SALA ONLINE DE DOÑANA</h3>
         <button class="close-btn" onclick="closeModal('modal-online')">✕</button>
       </div>
-      <div class="online-grid">
-        <div class="online-box">
-          <h4 style="font-family:var(--font-game); font-size:0.85rem; margin:0 0 6px;">CREAR SALA</h4>
-          <div class="room-code-big" id="online-room-code">DON-123</div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;">
-            <button class="btn btn-sm btn-primary" onclick="startCreatedOnlineRoom()">JUGAR SALA</button>
-            <button class="btn btn-sm btn-sky" onclick="copyOnlineRoomLink()">COPIAR ENLACE</button>
-            <button class="btn btn-sm btn-amber" onclick="generateNewRoomCode()">OTRO</button>
+      <p style="margin:0 0 12px; font-size:0.9rem; font-weight:700; color:var(--muted);">
+        No necesitas código: elige el modo y el nivel, entra directamente a la sala del día para ese curso y reta a tus compañeros a batir tu tiempo.
+      </p>
+      <div style="background:#FFF; border:2.5px solid #D5C3A5; border-radius:16px; padding:14px; margin-bottom:12px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+          <div>
+            <label style="display:block; font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:4px;">MODO DE JUEGO</label>
+            <select id="online-mode-select" class="form-control" onchange="populateOnlineLevels()">
+              <option value="lince">LinceDoku</option>
+              <option value="sudoku">Sudoku Clásico</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:4px;">NIVEL / CURSO</label>
+            <select id="online-level-select" class="form-control"></select>
           </div>
         </div>
-        <div class="online-box">
-          <h4 style="font-family:var(--font-game); font-size:0.85rem; margin:0 0 6px;">UNIRSE CON CODIGO</h4>
-          <input id="join-room-input" class="form-control" type="text" placeholder="Ej. DON-482" style="text-transform:uppercase; text-align:center; font-size:1.05rem; margin:12px 0;" />
-          <button class="btn btn-coral" style="width:100%;" onclick="joinOnlineRoom()">ENTRAR</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" style="flex:1;" onclick="enterPublicOnlineRoom()">ENTRAR A LA SALA Y JUGAR</button>
+          <button class="btn btn-sky" onclick="copyPublicOnlineLink()">RETAR / COMPARTIR ENLACE</button>
         </div>
       </div>
     </div>
@@ -1505,30 +1563,100 @@
       return { puzzle, solution };
     }
 
-    /* Online Rooms */
-    let currentRoomCode = 'DON-482';
-    function generateNewRoomCode() { currentRoomCode = 'DON-' + Math.floor(100 + Math.random()*900); document.getElementById('online-room-code').textContent = currentRoomCode; }
-    function buildChallengeUrl(seed, challenger = '', targetTime = null) {
+    /* Online Rooms (Direct Entry without code + Level Selector) */
+    function populateOnlineLevels() {
+      const m = document.getElementById('online-mode-select').value;
+      const sel = document.getElementById('online-level-select');
+      sel.innerHTML = '';
+      LEVELS[m].forEach(lv => {
+        const opt = document.createElement('option');
+        opt.value = lv.id;
+        opt.textContent = `${lv.label} (${lv.sub})`;
+        if (m === state.mode && lv.id === state.levelId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+    function getPublicRoomSeed(m, lv) {
+      return `SALA-${m.toUpperCase()}-${lv.toUpperCase()}-${getTodaySeed()}`;
+    }
+    function buildChallengeUrl(seed, challenger = '', targetTime = null, modeOverride = null, lvOverride = null) {
+      const m = modeOverride || state.mode, lv = lvOverride || state.levelId;
       const base = window.location.origin === 'null' ? window.location.href.split('?')[0] : (window.location.origin + window.location.pathname);
-      let url = `${base}?modo=${encodeURIComponent(state.mode)}&nivel=${encodeURIComponent(state.levelId)}&seed=${encodeURIComponent(seed)}&sala=${encodeURIComponent(seed)}`;
+      let url = `${base}?modo=${encodeURIComponent(m)}&nivel=${encodeURIComponent(lv)}&seed=${encodeURIComponent(seed)}&sala=${encodeURIComponent(seed)}`;
       if (challenger) url += `&retador=${encodeURIComponent(challenger)}`;
       if (targetTime !== null) url += `&tiempo=${targetTime}`;
       return url;
     }
-    function copyOnlineRoomLink() {
-      const url = buildChallengeUrl(currentRoomCode, document.getElementById('input-student').value.trim() || 'Retador');
-      if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => showToast('ENLACE COPIADO'));
+    function enterPublicOnlineRoom() {
+      const m = document.getElementById('online-mode-select').value;
+      const lv = document.getElementById('online-level-select').value;
+      state.mode = m; state.levelId = lv;
+      document.getElementById('mode-lince').classList.toggle('selected', m === 'lince');
+      document.getElementById('mode-sudoku').classList.toggle('selected', m === 'sudoku');
+      renderLevels(); populateAulaLevelSelect();
+      const seed = getPublicRoomSeed(m, lv);
+      closeModal('modal-online');
+      state.online = { active: true, room: `${m === 'lince' ? 'LinceDoku' : 'Sudoku'} ${getLevelConfig().sub}`, challenger: document.getElementById('input-student').value.trim() || 'Tú', targetTime: null };
+      startGame({ seed });
+    }
+    function copyPublicOnlineLink() {
+      const m = document.getElementById('online-mode-select').value;
+      const lv = document.getElementById('online-level-select').value;
+      const seed = getPublicRoomSeed(m, lv);
+      const url = buildChallengeUrl(seed, document.getElementById('input-student').value.trim() || 'Retador', null, m, lv);
+      if (navigator.share) navigator.share({ title: 'Reto Online DoñanaDoku', text: '¡Entra a la sala y compite conmigo!', url }).catch(() => {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => showToast('ENLACE DE SALA COPIADO'));
       else prompt('Comparte este enlace:', url);
     }
-    function startCreatedOnlineRoom() { closeModal('modal-online'); state.online = { active: true, room: currentRoomCode, challenger: document.getElementById('input-student').value.trim() || 'Tú', targetTime: null }; startGame({ seed: currentRoomCode }); }
-    function joinOnlineRoom() {
-      const code = document.getElementById('join-room-input').value.trim().toUpperCase();
-      if (!code) return showToast('ESCRIBE UN CODIGO');
-      closeModal('modal-online'); state.online = { active: true, room: code, challenger: 'Sala ' + code, targetTime: null }; startGame({ seed: code });
+
+    /* How-to-Play Tabs, Fullscreen & PWA / PDI Download */
+    function switchHowtoTab(tab) {
+      document.getElementById('howto-lince-body').style.display = tab === 'lince' ? 'block' : 'none';
+      document.getElementById('howto-sudoku-body').style.display = tab === 'sudoku' ? 'block' : 'none';
+      document.getElementById('tab-howto-lince').classList.toggle('btn-primary', tab === 'lince');
+      document.getElementById('tab-howto-sudoku').classList.toggle('btn-primary', tab === 'sudoku');
+    }
+
+    function toggleFullscreen() {
+      const btn = document.getElementById('btn-fullscreen');
+      if (!document.fullscreenElement) {
+        (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen || (() => {})).call(document.documentElement);
+        btn.textContent = 'SALIR PANTALLA';
+      } else {
+        (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
+        btn.textContent = 'PANTALLA COMPLETA';
+      }
+    }
+
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; });
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+    function installOrDownloadApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; });
+        return;
+      }
+      // Fallback: download standalone HTML for PDI / offline use + tip for mobile
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+      a.download = 'DonanaDoku_ProfePerdIA_PDI.html';
+      a.click();
+      showToast('DESCARGADO PARA PDI (EN MOVIL: AÑADIR A INICIO)');
     }
 
     /* Navigation & Game */
-    function showView(v) { document.querySelectorAll('.view').forEach(x => x.classList.remove('active')); document.getElementById('view-' + v).classList.add('active'); if (v === 'home') stopTimer(); }
+    function showView(v) {
+      document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+      document.getElementById('view-' + v).classList.add('active');
+      const showCompanions = v === 'home';
+      document.getElementById('profe-companion').style.display = showCompanions ? 'flex' : 'none';
+      document.getElementById('logo-companion').style.display = showCompanions ? 'flex' : 'none';
+      if (v === 'home') stopTimer();
+    }
     function selectMode(m) {
       state.mode = m;
       document.getElementById('mode-lince').classList.toggle('selected', m === 'lince');
@@ -1869,7 +1997,8 @@
     function openModal(id) {
       if (id === 'modal-classroom') renderClassroomLog();
       if (id === 'modal-curriculum') { document.getElementById('cur-ccaa').value = document.getElementById('select-ccaa-quick').value; renderCurriculum(); }
-      if (id === 'modal-online') generateNewRoomCode();
+      if (id === 'modal-online') { document.getElementById('online-mode-select').value = state.mode; populateOnlineLevels(); }
+      if (id === 'modal-howto') switchHowtoTab(state.mode);
       document.getElementById(id).classList.add('open');
     }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
