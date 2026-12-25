@@ -458,9 +458,16 @@
       position: relative;
       z-index: 10;
       width: 100%;
-      max-width: 1080px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 14px 12px 108px;
+      padding: 10px 12px 96px;
+    }
+    main.in-game {
+      padding: 8px 12px 14px;
+      min-height: calc(100dvh - 72px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
     .view { display: none; }
@@ -637,7 +644,7 @@
     .feedback-toast.ok { color: var(--emerald-d); }
 
     .board {
-      --board-size: min(92vw, 460px, 56dvh);
+      --board-size: min(88vw, 62dvh, 540px);
       display: grid;
       width: var(--board-size);
       height: var(--board-size);
@@ -859,10 +866,18 @@
       .setup-grid, .game-layout, .online-grid { grid-template-columns: 1fr; }
       .action-dock { grid-template-columns: 1fr 1fr; }
       .player-banner { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+      .board { --board-size: min(92vw, 52dvh, 440px); }
     }
     @media (max-width: 520px) {
       .mode-options, .level-list { grid-template-columns: 1fr; }
-      .brand-title h1 { font-size: 0.9rem; }
+      .brand-title h1 { font-size: 0.88rem; }
+      header.topbar { padding: 6px 10px; }
+      .game-panel { padding: 10px; margin-bottom: 8px; }
+      .board { --board-size: min(92vw, 48dvh, 380px); }
+      .board-controls { max-width: 100%; }
+    }
+    :fullscreen .board, :-webkit-full-screen .board {
+      --board-size: min(88vw, 68dvh, 620px);
     }
 
     #print-report { display: none; }
@@ -1843,6 +1858,7 @@
     function showView(v) {
       document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
       document.getElementById('view-' + v).classList.add('active');
+      document.querySelector('main').classList.toggle('in-game', v === 'game');
       const showCompanions = v === 'home';
       document.getElementById('profe-companion').style.display = showCompanions ? 'flex' : 'none';
       document.getElementById('logo-companion').style.display = showCompanions ? 'flex' : 'none';
