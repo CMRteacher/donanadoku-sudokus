@@ -458,19 +458,19 @@
       position: relative;
       z-index: 10;
       width: 100%;
-      max-width: 1240px;
+      max-width: 1360px;
       margin: 0 auto;
-      padding: 10px 12px 96px;
+      padding: 12px 18px 96px;
     }
     main.in-game {
-      padding: 8px 12px 14px;
+      padding: 10px 18px 18px;
       min-height: calc(100dvh - 72px);
       display: flex;
       flex-direction: column;
       justify-content: center;
+      align-items: stretch;
     }
-
-    .view { display: none; }
+    .view { display: none; width: 100%; }
     .view.active { display: block; animation: popIn 0.25s ease; }
 
     .game-panel {
@@ -574,6 +574,7 @@
       background: linear-gradient(160deg, #FEF3C7, #FFF);
       box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
     }
+    .level-btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .level-btn strong { font-family: var(--font-game); font-size: 0.78rem; color: var(--wood-dark); }
     .level-btn span { font-size: 0.76rem; color: var(--muted); font-weight: 700; }
 
@@ -625,12 +626,19 @@
 
     .game-layout {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 290px;
+      grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.85fr);
       gap: 14px;
-      align-items: start;
+      align-items: stretch;
+      width: 100%;
     }
 
-    .board-stage { display: flex; flex-direction: column; align-items: center; }
+    .board-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
 
     .feedback-toast {
       min-height: 24px;
@@ -1090,8 +1098,8 @@
           <div class="board-controls" id="board-controls"></div>
         </div>
 
-        <aside style="display:flex; flex-direction:column; gap:12px;">
-          <div class="game-panel" id="token-card" style="padding:14px; margin:0;">
+        <aside style="display:flex; flex-direction:column; gap:12px; width:100%;">
+          <div class="game-panel" id="token-card" style="padding:14px; margin:0; width:100%;">
             <h3 class="panel-title" style="font-size:0.84rem;">GUARDIAN</h3>
             <div class="token-picker">
               <button class="token-choice active" id="tok-lynx" onclick="setLinceToken('lynx')">LINCE</button>
@@ -1099,7 +1107,7 @@
             </div>
           </div>
 
-          <div class="game-panel" style="padding:14px; margin:0;">
+          <div class="game-panel" style="padding:14px; margin:0; width:100%;">
             <h3 class="panel-title" style="font-size:0.84rem;">BANCO 500 NIVELES</h3>
             <div style="font-size:0.84rem; font-weight:700; color:var(--sky-d); text-align:center; margin-bottom:8px;" id="bank-progress-display">
               Nivel #1 / 500
@@ -1111,6 +1119,13 @@
             <div style="font-size:0.74rem; color:var(--muted); margin-top:6px; text-align:center;">
               CODIGO: <strong id="seed-display"></strong>
             </div>
+          </div>
+
+          <div class="game-panel" style="padding:14px; margin:0; width:100%; flex:1; display:flex; flex-direction:column; justify-content:center; text-align:center;">
+            <h3 class="panel-title" style="font-size:0.82rem; margin-bottom:6px;">REGLAS RAPIDAS</h3>
+            <p id="side-rules-text" style="margin:0; font-size:0.84rem; font-weight:700; color:var(--ink); line-height:1.45;">
+              1 guardián por fila, columna y región de color. ¡Nunca pueden tocarse ni en diagonal!
+            </p>
           </div>
         </aside>
       </div>
@@ -1919,9 +1934,13 @@
         const { regions, solution } = generateLinceBoard(cfg.size, state.seed);
         state.regions = regions; state.solution = solution;
         state.linceGrid = Array.from({ length: cfg.size }, () => Array(cfg.size).fill(0));
+        const sr = document.getElementById('side-rules-text');
+        if (sr) sr.textContent = '1 guardián por fila, columna y color. ¡Nunca pueden tocarse ni en diagonal!';
       } else {
         const { puzzle, solution } = generateSudokuBoard(cfg, state.seed);
         state.sudokuInitial = puzzle.map(r=>r.slice()); state.sudokuGrid = puzzle.map(r=>r.slice()); state.solution = solution;
+        const sr = document.getElementById('side-rules-text');
+        if (sr) sr.textContent = cfg.icons ? 'Coloca Flamenco, Fresón, Tortuga y Pino sin repetir en fila, columna ni caja.' : `Rellena del 1 al ${cfg.size} sin repetir en fila, columna ni caja.`;
       }
       showView('game'); renderBoard(); renderControls(); startTimer();
     }
