@@ -650,6 +650,12 @@
     }
 
     .cell {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      line-height: 1;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -660,14 +666,14 @@
       background: #FFF;
       transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.12s ease, box-shadow 0.12s ease;
     }
-    .cell:hover { filter: brightness(1.06); box-shadow: inset 0 0 0 3px rgba(255,255,255,0.75); }
-    .cell:active { transform: scale(0.9); }
+    .cell:hover { filter: brightness(0.97); box-shadow: inset 0 0 0 3px rgba(255,255,255,0.85); }
+    .cell:active { transform: scale(0.92); }
     .cell.reg-top { border-top: 3px solid var(--wood-dark); }
     .cell.reg-bottom { border-bottom: 3px solid var(--wood-dark); }
     .cell.reg-left { border-left: 3px solid var(--wood-dark); }
     .cell.reg-right { border-right: 3px solid var(--wood-dark); }
-    .cell .x-mark { font-size: 1.1em; color: rgba(30,27,46,0.45); pointer-events: none; }
-    .cell .token-svg { width: 78%; height: 78%; pointer-events: none; animation: popElastic 0.24s cubic-bezier(0.34, 1.7, 0.64, 1); filter: drop-shadow(0 2px 3px rgba(0,0,0,0.22)); }
+    .cell .x-mark { font-size: 0.9em; line-height: 1; display: block; color: rgba(30,27,46,0.55); pointer-events: none; }
+    .cell .token-svg { width: 76%; height: 76%; max-width: 100%; max-height: 100%; display: block; pointer-events: none; animation: popElastic 0.24s cubic-bezier(0.34, 1.7, 0.64, 1); filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2)); }
 
     @keyframes popElastic {
       from { transform: scale(0.3) rotate(-10deg); opacity: 0; }
@@ -1344,7 +1350,7 @@
       ]
     };
 
-    const REGION_COLORS = ['#FFADAD','#9BF6FF','#FDFFB6','#CAFFBF','#FFD6A5','#BDB2FF','#FFC6FF','#A0C4FF','#E2F0CB','#FFE5B4','#B5EAD7','#F7D1CD'];
+    const REGION_COLORS = ['#FFE4E6','#E0F2FE','#FEF9C3','#DCFCE7','#FFEDD5','#EDE9FE','#FCE7F3','#DBEAFE','#ECFCCB','#FEF3C7','#CCFBF1','#F5E8E4'];
 
     const JOKES_AND_FACTS = [
       { tag: 'CHISTE PROFEPERDIA', text: '¿Por qué el libro de mates estaba triste? ¡Porque tenía demasiados problemas!' },
@@ -1882,7 +1888,9 @@
 
     function renderBoard() {
       const boardEl = document.getElementById('board'), n = state.size;
-      boardEl.style.gridTemplateColumns = `repeat(${n}, 1fr)`; boardEl.innerHTML = '';
+      boardEl.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
+      boardEl.style.gridTemplateRows = `repeat(${n}, minmax(0, 1fr))`;
+      boardEl.innerHTML = '';
       const fs = n<=4?'1.75rem':n<=6?'1.35rem':n<=8?'1.1rem':'0.9rem';
       if (state.mode === 'lince') {
         const cf = validateLince(), art = state.linceToken==='lynx' ? SVG_ART.lynx : SVG_ART.flamingo;
