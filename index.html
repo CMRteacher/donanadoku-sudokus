@@ -637,43 +637,71 @@
     .feedback-toast.ok { color: var(--emerald-d); }
 
     .board {
+      --board-size: min(92vw, 460px, 56dvh);
       display: grid;
-      width: min(100%, 460px, 56dvh);
-      aspect-ratio: 1 / 1;
-      border: 5px solid var(--wood-dark);
-      border-radius: 16px;
+      width: var(--board-size);
+      height: var(--board-size);
+      border: 4px solid var(--wood-dark);
+      border-radius: 14px;
       overflow: hidden;
       background: var(--wood-dark);
       user-select: none;
       touch-action: manipulation;
-      box-shadow: 0 9px 0 rgba(30, 27, 46, 0.4);
+      box-shadow: 0 8px 0 rgba(30, 27, 46, 0.35);
+      flex-shrink: 0;
     }
 
     .cell {
+      position: relative;
       width: 100%;
       height: 100%;
       min-width: 0;
       min-height: 0;
       overflow: hidden;
-      line-height: 1;
+      cursor: pointer;
+      font-family: var(--font-game);
+      border: 1px solid rgba(30, 27, 46, 0.16);
+      background: #FFF;
+      transition: filter 0.12s ease, box-shadow 0.12s ease;
+    }
+    .cell:hover { filter: brightness(0.96); }
+    .cell.reg-top { border-top: 2.5px solid var(--wood-dark); }
+    .cell.reg-bottom { border-bottom: 2.5px solid var(--wood-dark); }
+    .cell.reg-left { border-left: 2.5px solid var(--wood-dark); }
+    .cell.reg-right { border-right: 2.5px solid var(--wood-dark); }
+    .cell .x-mark {
+      position: absolute;
+      inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      cursor: pointer;
-      font-family: var(--font-game);
-      border: 1px solid rgba(30, 27, 46, 0.22);
-      background: #FFF;
-      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.12s ease, box-shadow 0.12s ease;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-weight: 700;
+      font-size: 0.85em;
+      line-height: 1;
+      color: rgba(30, 27, 46, 0.48);
+      pointer-events: none;
     }
-    .cell:hover { filter: brightness(0.97); box-shadow: inset 0 0 0 3px rgba(255,255,255,0.85); }
-    .cell:active { transform: scale(0.92); }
-    .cell.reg-top { border-top: 3px solid var(--wood-dark); }
-    .cell.reg-bottom { border-bottom: 3px solid var(--wood-dark); }
-    .cell.reg-left { border-left: 3px solid var(--wood-dark); }
-    .cell.reg-right { border-right: 3px solid var(--wood-dark); }
-    .cell .x-mark { font-size: 0.9em; line-height: 1; display: block; color: rgba(30,27,46,0.55); pointer-events: none; }
-    .cell .token-svg { width: 76%; height: 76%; max-width: 100%; max-height: 100%; display: block; pointer-events: none; animation: popElastic 0.24s cubic-bezier(0.34, 1.7, 0.64, 1); filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2)); }
+    .cell .cell-num {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .cell .token-svg {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 72%;
+      height: 72%;
+      display: block;
+      pointer-events: none;
+      animation: popElastic 0.2s cubic-bezier(0.34, 1.6, 0.64, 1);
+      filter: drop-shadow(0 1.5px 2px rgba(0,0,0,0.2));
+    }
 
     @keyframes popElastic {
       from { transform: scale(0.3) rotate(-10deg); opacity: 0; }
@@ -1926,7 +1954,7 @@
           if(cf.cells.has(`${r},${c}`)) cell.classList.add('conflict');
           if(v!==0) {
             if (cfg.icons) cell.innerHTML = HUELVA_SVGS[v];
-            else cell.textContent = String(v);
+            else cell.innerHTML = `<span class="cell-num">${v}</span>`;
           }
           cell.onclick = () => { state.selectedCell={r,c}; renderBoard(); }; boardEl.appendChild(cell);
         }
